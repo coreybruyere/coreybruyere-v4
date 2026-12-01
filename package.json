@@ -1,37 +1,28 @@
 {
   "name": "coreybruyere-v4",
   "type": "module",
-  "version": "0.0.1",
+  "version": "4.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.6.5",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
-    "prepare": "pnpm run codegen",
     "dev": "astro dev",
-    "start": "astro preview",
-    "build": "CI=false astro check && astro build",
+    "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "codegen": "panda codegen"
+    "migrate:contentful": "node scripts/migrate-contentful.mjs"
   },
   "dependencies": {
-    "@astrojs/check": "^0.5.8",
-    "@astrojs/markdown-component": "^1.0.5",
-    "@astrojs/mdx": "^2.2.0",
-    "@astrojs/netlify": "^5.2.1",
-    "@astrojs/node": "^8.2.5",
-    "@astrojs/rss": "^4.0.5",
-    "@astrojs/sitemap": "^3.1.1",
-    "@astropub/md": "^0.4.0",
-    "@contentful/rich-text-types": "^16.3.5",
-    "astro": "^4.5.2",
-    "astro-htmx": "^1.0.5",
-    "astro-remote": "^0.3.3",
-    "bun-types": "^1.1.7",
-    "caniuse-lite": "",
-    "contentful": "^10.15.2",
-    "htmx.org": "^1.9.12",
-    "marked": "^15.0.7",
-    "typescript": "^5.4.2"
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "cookie": "^2.0.2",
+    "normalize.css": "^8.0.1"
   },
   "devDependencies": {
-    "@pandacss/dev": "^0.35.0"
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
   }
 }

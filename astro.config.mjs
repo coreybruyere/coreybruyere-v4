@@ -1,17 +1,16 @@
-import { defineConfig } from "astro/config";
-import mdx from "@astrojs/mdx";
-import htmx from "astro-htmx";
-import node from "@astrojs/node";
-import sitemap from "@astrojs/sitemap";
-import netlify from "@astrojs/netlify";
+// @ts-check
+import { defineConfig } from 'astro/config'
+import sitemap from '@astrojs/sitemap'
 
-// https://astro.build/config
 export default defineConfig({
-  site: "https://example.com",
-  integrations: [mdx(), sitemap(), htmx()],
-  output: "server",
-  // adapter: netlify(),
-  adapter: node({
-    mode: "standalone",
-  }),
-});
+  site: 'https://www.coreybruyere.com',
+  // Match v3's URLs (/about/, /tag/css/) so existing links keep working.
+  trailingSlash: 'always',
+  build: { format: 'directory' },
+  integrations: [
+    sitemap({ filter: page => !page.includes('/archive/v3/') }),
+  ],
+  markdown: {
+    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } },
+  },
+})
