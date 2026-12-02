@@ -130,16 +130,22 @@ const { preHeading, heading, subheading, workSectionCtaHref, workSectionCtaText 
       // vertical-rl Latin text is horizontal text rotated 90° clockwise.
       const rotate = next ? 90 : -90
       link.style.transform = `translate(${dx}px, ${dy}px) rotate(${rotate}deg) scale(${scale})`
-      void link.offsetWidth
 
-      window.clearTimeout(settleTimer)
-      requestAnimationFrame(() => {
+      const clearInvert = () => {
         link.style.transition = ''
         link.style.transform = ''
+      }
+      // Commit the inverted frame, then let the stylesheet transition run.
+      // A later clear guarantees a stuck transform cannot hide the heading.
+      requestAnimationFrame(() => {
+        void link.offsetWidth
+        requestAnimationFrame(clearInvert)
       })
+      window.clearTimeout(settleTimer)
       settleTimer = window.setTimeout(() => {
+        clearInvert()
         animating = false
-      }, 900)
+      }, 800)
     }
 
     link.addEventListener('transitionend', event => {
@@ -182,7 +188,9 @@ const { preHeading, heading, subheading, workSectionCtaHref, workSectionCtaText 
 
     position: relative;
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    /* A fixed gutter. The link can leave the flow when it morphs without the column collapsing onto the cards. */
+    --rail-size: 4.5rem;
+    grid-template-columns: var(--rail-size) repeat(7, minmax(0, 1fr));
     padding: var(--space-3) var(--rail-pad-right) 0 var(--rail-pad-left);
   }
 
