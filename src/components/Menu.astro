@@ -187,6 +187,24 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     text-decoration-color: rgb(255 255 255 / 0.7);
   }
 
+  /* Phones: logo and theme toggle on the first row, links on their own row below. */
+  @media (max-width: 30em) {
+    .column {
+      flex-wrap: wrap;
+      row-gap: var(--space-3);
+    }
+
+    nav {
+      order: 3;
+      flex-basis: 100%;
+      margin-right: 0;
+    }
+
+    .theme-toggle {
+      margin-left: auto;
+    }
+  }
+
   @media (max-width: 25em) {
     .column {
       padding-left: var(--space-3);

@@ -1,0 +1,106 @@
+---
+import { Image } from 'astro:assets'
+import { render } from 'astro:content'
+import Layout from '../../layouts/Layout.astro'
+import PageTitleSection from '../../components/PageTitleSection.astro'
+import { getWork } from '../../lib/content'
+
+const work = await getWork()
+const entries = await Promise.all(work.map(async entry => ({ entry, Content: (await render(entry)).Content })))
+const description = 'Selected front-end and UX engineering projects by Corey Bruyere, from ecommerce rebuilds to design-system-driven web apps.'
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Work',
+  description,
+  url: new URL('/work/', Astro.site).href,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: work.map((entry, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: new URL(`/work/#${entry.id}`, Astro.site).href,
+      name: entry.data.title,
+      description: entry.data.metaDescription,
+    })),
+  },
+}
+---
+
+<Layout title="Work" description={description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <PageTitleSection id="work-list" title="Work">
+    <p class="intro">Selected projects, newest first.</p>
+    <ol class="bare-list projects">
+      {
+        entries.map(({ entry, Content }) => (
+          <li id={entry.id}>
+            <article class="project">
+              <Image
+                src={entry.data.heroImage}
+                alt={entry.data.heroImageAlt ?? entry.data.title}
+                widths={[400, 800]}
+                sizes="(min-width: 42em) 16rem, 100vw"
+                class="shot"
+              />
+              <div>
+                <p class="year accent">{entry.data.publishDate.getUTCFullYear()}</p>
+                <h2>{entry.data.title}</h2>
+                <div class="body">
+                  <Content />
+                </div>
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+  </PageTitleSection>
+</Layout>
+
+<style>
+  .intro {
+    margin-bottom: var(--space-5);
+  }
+
+  .projects {
+    display: grid;
+    gap: var(--space-6);
+    margin-bottom: var(--space-6);
+  }
+
+  .project {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.125rem;
+    box-shadow: 0 3px 12px 0 var(--color-shadow-dark-25);
+  }
+
+  .year {
+    margin: 0 0 var(--space-1);
+    color: var(--color-primary);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-4);
+  }
+
+  .body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 42em) {
+    .project {
+      grid-template-columns: 16rem 1fr;
+      align-items: start;
+    }
+  }
+</style>

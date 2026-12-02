@@ -1,7 +1,7 @@
 // Builders for the machine-readable versions of the site: /llms.txt,
 // /llms-full.txt, /work.md and /<slug>.md. Format follows https://llmstxt.org.
 import { getCollection, getEntries, type CollectionEntry } from 'astro:content'
-import { excerpt, getPosts, getWork, isoDate } from './content'
+import { describe, excerpt, getPosts, getWork, isoDate } from './content'
 
 export const SITE_URL = 'https://www.coreybruyere.com'
 
@@ -19,14 +19,6 @@ const notes = [
 
 const url = (path: string) => new URL(path, SITE_URL).href
 
-// One-line description: the meta description if there is one, otherwise the
-// first sentence of the body (headings skipped).
-export function describe(entry: { body?: string; data: { metaDescription?: string } }) {
-  if (entry.data.metaDescription) return entry.data.metaDescription
-  const text = excerpt((entry.body ?? '').replace(/^#{1,6} .*$/gm, ''), 400)
-  const sentence = text.match(/^(.{40,220}?[.!?])(\s|$)/)?.[1]
-  return sentence ?? excerpt((entry.body ?? '').replace(/^#{1,6} .*$/gm, ''), 160)
-}
 const year = (d: Date) => d.getUTCFullYear()
 
 // Make site-relative links and images absolute so the Markdown works anywhere.
