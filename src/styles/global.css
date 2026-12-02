@@ -67,6 +67,16 @@
   --color-shadow-dark-30: #b1b1b1;
   --color-shadow-dark-35: #a4a4a4;
 
+  /* Home work cards: browser chrome and devtools comments. Mixed from the palette above. */
+  --work-radius: 0.9rem;
+  --work-comment: color-mix(in srgb, var(--color-text) 78%, var(--color-secondary));
+  --work-comment-mark: color-mix(in srgb, var(--color-text) 62%, var(--color-secondary));
+  --work-key: var(--color-secondary);
+  --work-value: var(--color-primary);
+  --work-chrome: color-mix(in srgb, var(--color-text) 9%, var(--color-background));
+  --work-url-bg: var(--color-card);
+  --work-window-border: color-mix(in srgb, var(--color-text) 18%, var(--color-card));
+
   color-scheme: light;
   font-family: var(--font-body);
   font-variation-settings: var(--font-body-fvs);
@@ -93,6 +103,12 @@
   --color-shadow-dark-25: #131413;
   --color-shadow-dark-30: #060707;
   --color-shadow-dark-35: #000;
+
+  --work-comment: color-mix(in srgb, var(--color-text) 74%, var(--color-background));
+  --work-comment-mark: color-mix(in srgb, var(--color-text) 52%, var(--color-background));
+  --work-chrome: color-mix(in srgb, var(--color-text) 11%, var(--color-card));
+  --work-url-bg: color-mix(in srgb, var(--color-background) 35%, var(--color-card));
+  --work-window-border: color-mix(in srgb, var(--color-text) 16%, var(--color-card));
 
   color-scheme: dark;
 }

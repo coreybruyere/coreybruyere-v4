@@ -1,29 +1,89 @@
 ---
 import { Image } from 'astro:assets'
-import { render, type CollectionEntry } from 'astro:content'
+import type { CollectionEntry } from 'astro:content'
 
 interface Props {
   work: CollectionEntry<'work'>
 }
 
 const { work } = Astro.props
-const { Content } = await render(work)
+
+// Filename id (hart-com.md -> hart-com). Fall back to a slug of the title.
+const slug = (work.id.split('/').pop() ?? work.data.title)
+  .replace(/\.(md|mdx)$/i, '')
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-+|-+$/g, '')
+
+type CommentLine = { type: 'text'; text: string } | { type: 'stack'; value: string }
+
+// Keep the markdown as the source. A "Stack: …" paragraph becomes a // stack: line.
+const lines: CommentLine[] = (work.body ?? '')
+  .replace(/\r\n/g, '\n')
+  .trim()
+  .split(/\n{2,}/)
+  .map(block => block.replace(/\s*\n\s*/g, ' ').trim())
+  .filter(Boolean)
+  .map(text => {
+    const stack = text.match(/^stack:\s*(.*)$/i)
+    if (stack) return { type: 'stack', value: stack[1] }
+    return { type: 'text', text }
+  })
+
+const bodyId = `work-${work.id}-body`
+const previewUrl = `localhost:3000/${slug}`
 ---
 
 <li class="card work" data-work-card>
-  <Image
-    src={work.data.heroImage}
-    alt={work.data.heroImageAlt ?? work.data.title}
-    widths={[480, 800, 1200]}
-    sizes="(min-width: 56em) 30vw, 80vw"
-    class="hero"
-  />
-  <h2 class="title">{work.data.title}</h2>
-  <div class="more">
-    <div class="clamp" id={`work-${work.id}-body`} data-clamp>
-      <Content />
+  <div class="window">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true">
+        <span class="dot dot-close"></span>
+        <span class="dot dot-min"></span>
+        <span class="dot dot-max"></span>
+      </span>
+      <div class="url">{previewUrl}</div>
     </div>
-    <button type="button" class="button button--small" aria-expanded="false" aria-controls={`work-${work.id}-body`} data-show-more>Show More</button>
+    <Image
+      src={work.data.heroImage}
+      alt={work.data.heroImageAlt ?? work.data.title}
+      widths={[480, 800, 1200]}
+      sizes="(min-width: 56em) 30vw, 80vw"
+      class="hero"
+    />
+  </div>
+  <h2 class="title">
+    <span class="mark" aria-hidden="true">/** </span>{work.data.title}<span class="mark" aria-hidden="true"> */</span>
+  </h2>
+  <div class="more">
+    <div class="clamp" id={bodyId} data-clamp>
+      {
+        lines.map(line =>
+          line.type === 'stack' ? (
+            <p class="line stack">
+              <span class="mark" aria-hidden="true">// </span><span class="key">stack</span>: <span class="value">{line.value}</span>
+            </p>
+          ) : (
+            <p class="line">
+              <span class="mark" aria-hidden="true">// </span>{line.text}
+            </p>
+          ),
+        )
+      }
+    </div>
+    <button
+      type="button"
+      class="toggle"
+      aria-expanded="false"
+      aria-controls={bodyId}
+      data-show-more
+    >
+      <span class="toggle-ui" aria-hidden="true">
+        <span class="caret" data-toggle-caret>▸</span>
+        <span data-toggle-label>{'{ … }'}</span>
+      </span>
+      <span class="visually-hidden" data-toggle-name>Show more</span>
+    </button>
   </div>
 </li>
 
@@ -37,11 +97,66 @@ const { Content } = await render(work)
     margin: 0 var(--space-4) 0 0;
     padding: 0 0 var(--space-3);
     list-style-type: none;
+    color: var(--work-comment);
+    font-family: var(--font-accent);
+    font-style: var(--font-accent-style);
+    font-variation-settings: var(--font-accent-fvs);
+    font-variant-ligatures: none;
+  }
+
+  .work::after {
+    border-radius: var(--work-radius) var(--work-radius) 0.4rem 0.4rem;
   }
 
   /* Expanding only reveals the rest of the text; the card keeps its width and position. */
   .work[data-expanded]::after {
-    box-shadow: 0 6px 15px 0 rgba(63, 63, 68, 0.25);
+    box-shadow: 0 6px 15px 0 var(--color-shadow-dark-30);
+  }
+
+  .window {
+    overflow: hidden;
+    border: 1px solid var(--work-window-border);
+    border-radius: var(--work-radius) var(--work-radius) 0 0;
+    background: var(--work-chrome);
+  }
+
+  .chrome {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.45rem 0.7rem;
+    background: var(--work-chrome);
+    border-bottom: 1px solid var(--work-window-border);
+  }
+
+  .dots {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .dot {
+    width: 0.62rem;
+    height: 0.62rem;
+    border-radius: 50%;
+  }
+
+  .dot-close { background: var(--color-tertiary); }
+  .dot-min { background: var(--color-primary); }
+  .dot-max { background: var(--color-secondary); }
+
+  .url {
+    overflow: hidden;
+    padding: 0.18rem 0.7rem;
+    border: 1px solid var(--work-window-border);
+    border-radius: 999px;
+    background: var(--work-url-bg);
+    color: var(--work-comment);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .hero {
@@ -49,23 +164,43 @@ const { Content } = await render(work)
     width: 100%;
     height: auto;
     background-color: var(--color-muted);
-    border-top-left-radius: 0.125rem;
-    border-top-right-radius: 0.125rem;
   }
 
   .title {
-    font-size: var(--font-4);
-    margin: var(--space-1) 0 0;
+    margin: var(--space-3) 0 var(--space-2);
     padding: 0 var(--space-3);
-    text-transform: capitalize;
+    color: var(--work-comment);
+    font-family: var(--font-accent);
+    font-style: var(--font-accent-style);
+    font-weight: 560;
+    font-size: var(--font-3);
+    font-variation-settings: var(--font-accent-fvs);
+    letter-spacing: 0;
+    line-height: 1.35;
+    text-transform: none;
+  }
+
+  .mark {
+    color: var(--work-comment-mark);
+    font-weight: 450;
   }
 
   .more {
     padding: 0 var(--space-3);
+    font-size: 1rem;
+    line-height: 1.5;
   }
 
-  /* Two-line clamp with a fade, like v3's ShowMore */
-  /* Collapsed: every card shows exactly two lines so the row stays aligned. */
+  .key {
+    color: var(--work-key);
+    font-weight: 560;
+  }
+
+  .value {
+    color: var(--work-value);
+  }
+
+  /* Two-line clamp with a fade. Collapsed cards stay the same height. */
   .clamp {
     --clamp-lines: 2;
     position: relative;
@@ -74,17 +209,23 @@ const { Content } = await render(work)
     -webkit-box-orient: vertical;
     overflow: hidden;
     max-height: calc(var(--clamp-lines) * 1.5em);
-    line-height: 1.5;
     margin-bottom: var(--space-2);
+    line-height: 1.5;
   }
 
-  /* Run multiple paragraphs together while collapsed; line-clamp only clamps inline text. */
-  .clamp :global(p) {
+  /* Run paragraphs together while collapsed; line-clamp only clamps inline text. */
+  .clamp p {
     display: inline;
+    margin: 0;
   }
 
-  .clamp :global(p + p)::before {
+  .clamp p + p::before {
     content: ' ';
+  }
+
+  /* One leading // while collapsed. Each paragraph keeps its own // once open. */
+  .work:not([data-expanded]) .clamp p + p .mark {
+    display: none;
   }
 
   .clamp::after {
@@ -95,19 +236,25 @@ const { Content } = await render(work)
     bottom: 0;
     height: 2rem;
     background: linear-gradient(to bottom, transparent, var(--color-card));
+    pointer-events: none;
   }
 
   [data-expanded] .clamp {
     display: block;
     -webkit-line-clamp: unset;
     max-height: none;
+    overflow: visible;
   }
 
-  [data-expanded] .clamp :global(p) {
+  [data-expanded] .clamp p {
     display: block;
   }
 
-  [data-expanded] .clamp :global(p + p)::before {
+  [data-expanded] .clamp p + p {
+    margin-top: 0.35rem;
+  }
+
+  [data-expanded] .clamp p + p::before {
     content: none;
   }
 
@@ -115,8 +262,40 @@ const { Content } = await render(work)
     display: none;
   }
 
-  .clamp :global(p:last-child) {
-    margin-bottom: 0;
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 0.1rem 0.35rem;
+    border: 0;
+    border-radius: 0.3rem;
+    background: transparent;
+    color: var(--work-key);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-variation-settings: inherit;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .toggle-ui {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .caret {
+    color: var(--work-value);
+  }
+
+  .toggle:hover {
+    background: color-mix(in srgb, var(--color-secondary) 14%, transparent);
+  }
+
+  .toggle:focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
+    background: color-mix(in srgb, var(--color-secondary) 14%, transparent);
   }
 
   @media (min-width: 56em) {
