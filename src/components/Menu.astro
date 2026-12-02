@@ -102,7 +102,17 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     text-decoration: none;
   }
 
+  /* Mobile: mark the current page with a heavier version of the site's link underline. */
+  .links a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--color-secondary-light);
+    text-decoration-thickness: 0.25rem;
+    text-underline-offset: 0.35em;
+    text-decoration-skip-ink: none;
+  }
+
   .arrow {
+    display: none;
     fill: currentColor;
     margin-left: -1.25rem;
     margin-right: var(--space-1);
@@ -180,6 +190,15 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     .links {
       display: block;
       font-size: inherit;
+    }
+
+    /* Desktop: the arrow marks the current page instead of the underline. */
+    .links a[aria-current='page'] {
+      text-decoration: none;
+    }
+
+    .arrow {
+      display: block;
     }
 
     nav {
