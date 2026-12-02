@@ -17,7 +17,7 @@ You can see some of my [work](/#work), read the [occasional post](/#posts), or f
 
 What I use day to day.
 
-- [Claude Code](https://claude.com/claude-code) for agentic coding, and for building the setup around it so agents can do real work in real codebases
+- [Claude Code](https://claude.com/claude-code) for agentic coding
 - [Grok](https://grok.com/), set up as a few agents that help me research, plan, and keep things moving outside of work
 - [Cursor](https://cursor.com/) for writing code
 - [iTerm2](https://iterm2.com/)
