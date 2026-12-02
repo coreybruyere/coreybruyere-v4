@@ -1,29 +1,104 @@
 ---
 import { Image } from 'astro:assets'
-import { render, type CollectionEntry } from 'astro:content'
+import type { CollectionEntry } from 'astro:content'
 
 interface Props {
   work: CollectionEntry<'work'>
 }
 
 const { work } = Astro.props
-const { Content } = await render(work)
+
+// Filename id (hart-com.md -> hart-com). Fall back to a slug of the title.
+const slug = (work.id.split('/').pop() ?? work.data.title)
+  .replace(/\.(md|mdx)$/i, '')
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-+|-+$/g, '')
+
+type CommentLine = { type: 'text'; text: string } | { type: 'stack'; value: string }
+
+// Keep the markdown as the source. A "Stack: …" paragraph becomes a // stack: line.
+const lines: CommentLine[] = (work.body ?? '')
+  .replace(/\r\n/g, '\n')
+  .trim()
+  .split(/\n{2,}/)
+  .map(block => block.replace(/\s*\n\s*/g, ' ').trim())
+  .filter(Boolean)
+  .map(text => {
+    const stack = text.match(/^stack:\s*(.*)$/i)
+    if (stack) return { type: 'stack', value: stack[1] }
+    return { type: 'text', text }
+  })
+
+const bodyId = `work-${work.id}-body`
+const previewUrl = `localhost:3000/${slug}`
+const numbered = lines.map((line, index) => ({ ...line, n: index + 2 }))
 ---
 
 <li class="card work" data-work-card>
-  <Image
-    src={work.data.heroImage}
-    alt={work.data.heroImageAlt ?? work.data.title}
-    widths={[480, 800, 1200]}
-    sizes="(min-width: 56em) 30vw, 80vw"
-    class="hero"
-  />
-  <h2 class="title">{work.data.title}</h2>
-  <div class="more">
-    <div class="clamp" id={`work-${work.id}-body`} data-clamp>
-      <Content />
+  <div class="window">
+    <div class="chrome">
+      <span class="dots" aria-hidden="true">
+        <span class="dot dot-close"></span>
+        <span class="dot dot-min"></span>
+        <span class="dot dot-max"></span>
+      </span>
+      <div class="url">{previewUrl}</div>
     </div>
-    <button type="button" class="button button--small" aria-expanded="false" aria-controls={`work-${work.id}-body`} data-show-more>Show More</button>
+    <Image
+      src={work.data.heroImage}
+      alt={work.data.heroImageAlt ?? work.data.title}
+      widths={[480, 800, 1200]}
+      sizes="(min-width: 56em) 30vw, 80vw"
+      class="hero"
+    />
+  </div>
+  <div class="devtools">
+    <div class="tabs" aria-hidden="true">
+      <span class="tab is-active">Console</span>
+    </div>
+    <div class="pane">
+      <h2 class="title">
+        <span class="ln" aria-hidden="true">1</span>
+        <span class="src"><span class="mark" aria-hidden="true">// </span>{work.data.title}</span>
+      </h2>
+      <div class="body">
+        <span class="ln ln-block" aria-hidden="true">2</span>
+        <div class="clamp" id={bodyId} data-clamp>
+          {
+            numbered.map(line =>
+              line.type === 'stack' ? (
+                <p class="line stack">
+                  <span class="ln" aria-hidden="true">{line.n}</span>
+                  <span class="src">
+                    <span class="mark" aria-hidden="true">// </span><span class="key">stack</span>: <span class="value">{line.value}</span>
+                  </span>
+                </p>
+              ) : (
+                <p class="line">
+                  <span class="ln" aria-hidden="true">{line.n}</span>
+                  <span class="src"><span class="mark" aria-hidden="true">// </span>{line.text}</span>
+                </p>
+              ),
+            )
+          }
+        </div>
+      </div>
+      <button
+        type="button"
+        class="toggle"
+        aria-expanded="false"
+        aria-controls={bodyId}
+        data-show-more
+      >
+        <span class="ln" aria-hidden="true"></span>
+        <span class="toggle-ui" aria-hidden="true">
+          <span class="caret" data-toggle-caret>▸</span>
+          <span data-toggle-label>{'{ … }'}</span>
+        </span>
+        <span class="visually-hidden" data-toggle-name>Show more</span>
+      </button>
+    </div>
   </div>
 </li>
 
@@ -35,13 +110,73 @@ const { Content } = await render(work)
     min-width: 80vw;
     max-width: 80vw;
     margin: 0 var(--space-4) 0 0;
-    padding: 0 0 var(--space-3);
+    padding: 0;
     list-style-type: none;
+    color: var(--work-comment);
+    font-family: var(--font-accent);
+    font-style: var(--font-accent-style);
+    font-size: var(--font-1);
+    font-variation-settings: var(--work-mono);
+    font-variant-ligatures: none;
+    line-height: 1.45;
+  }
+
+  .work::after {
+    border-radius: var(--work-radius) var(--work-radius) 0.4rem 0.4rem;
   }
 
   /* Expanding only reveals the rest of the text; the card keeps its width and position. */
   .work[data-expanded]::after {
-    box-shadow: 0 6px 15px 0 rgba(63, 63, 68, 0.25);
+    box-shadow: 0 6px 15px 0 var(--color-shadow-dark-30);
+  }
+
+  .window {
+    overflow: hidden;
+    border: 1px solid var(--work-window-border);
+    border-bottom: 0;
+    border-radius: var(--work-radius) var(--work-radius) 0 0;
+    background: var(--work-chrome);
+  }
+
+  .chrome {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.45rem 0.7rem;
+    background: var(--work-chrome);
+    border-bottom: 1px solid var(--work-window-border);
+  }
+
+  .dots {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .dot {
+    width: 0.62rem;
+    height: 0.62rem;
+    border-radius: 50%;
+  }
+
+  .dot-close { background: var(--color-tertiary); }
+  .dot-min { background: var(--color-primary); }
+  .dot-max { background: var(--color-secondary); }
+
+  .url {
+    overflow: hidden;
+    padding: 0.18rem 0.7rem;
+    border: 1px solid var(--work-window-border);
+    border-radius: 999px;
+    background: var(--work-url-bg);
+    color: var(--work-comment);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-variation-settings: inherit;
+    line-height: 1.4;
+    text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .hero {
@@ -49,23 +184,106 @@ const { Content } = await render(work)
     width: 100%;
     height: auto;
     background-color: var(--color-muted);
-    border-top-left-radius: 0.125rem;
-    border-top-right-radius: 0.125rem;
+  }
+
+  /* Docked devtools under the page preview. */
+  .devtools {
+    overflow: hidden;
+    border: 1px solid var(--work-window-border);
+    border-radius: 0 0 0.4rem 0.4rem;
+    font-family: var(--font-accent);
+    font-variation-settings: var(--work-mono);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.1rem;
+    padding: 0 0.35rem;
+    background: var(--work-tabbar);
+    border-bottom: 1px solid var(--work-window-border);
+  }
+
+  .tab {
+    margin-bottom: -1px;
+    padding: 0.32rem 0.55rem 0.28rem;
+    border-bottom: 2px solid transparent;
+    color: var(--work-comment-mark);
+    font-size: var(--font-0);
+    line-height: 1.3;
+  }
+
+  .tab.is-active {
+    background: var(--work-pane);
+    border-bottom-color: var(--color-secondary);
+    color: var(--color-text);
+  }
+
+  .pane {
+    padding: 0.4rem 0.65rem 0.7rem 0.3rem;
+    background: var(--work-pane);
+    color: var(--work-comment);
+  }
+
+  .title,
+  .body,
+  .toggle,
+  .line {
+    display: grid;
+    grid-template-columns: 1.35rem minmax(0, 1fr);
+    column-gap: 0.45rem;
+    align-items: baseline;
+  }
+
+  .ln {
+    align-self: stretch;
+    padding-right: 0.35rem;
+    border-right: 1px solid var(--work-window-border);
+    color: var(--work-gutter);
+    font-weight: 450;
+    font-variant-numeric: tabular-nums;
+    line-height: inherit;
+    text-align: right;
+    user-select: none;
   }
 
   .title {
-    font-size: var(--font-4);
-    margin: var(--space-1) 0 0;
-    padding: 0 var(--space-3);
-    text-transform: capitalize;
+    margin: 0 0 0.1rem;
+    padding: 0;
+    color: var(--color-text);
+    font-family: var(--font-accent);
+    font-style: var(--font-accent-style);
+    font-weight: 650;
+    font-size: inherit;
+    font-variation-settings: var(--work-mono);
+    letter-spacing: 0;
+    line-height: inherit;
+    text-transform: none;
   }
 
-  .more {
-    padding: 0 var(--space-3);
+  .title .src {
+    color: var(--color-text);
+    font-weight: 650;
   }
 
-  /* Two-line clamp with a fade, like v3's ShowMore */
-  /* Collapsed: every card shows exactly two lines so the row stays aligned. */
+  .mark {
+    color: var(--work-comment-mark);
+    font-weight: 450;
+  }
+
+  .src {
+    min-width: 0;
+  }
+
+  .key {
+    color: var(--work-key);
+    font-weight: 560;
+  }
+
+  .value {
+    color: var(--work-value);
+  }
+
+  /* Two-line clamp with a fade. Collapsed cards stay the same height. */
   .clamp {
     --clamp-lines: 2;
     position: relative;
@@ -73,18 +291,29 @@ const { Content } = await render(work)
     -webkit-line-clamp: var(--clamp-lines);
     -webkit-box-orient: vertical;
     overflow: hidden;
-    max-height: calc(var(--clamp-lines) * 1.5em);
-    line-height: 1.5;
-    margin-bottom: var(--space-2);
+    max-height: calc(var(--clamp-lines) * 1.45em);
+    margin-bottom: 0.35rem;
+    line-height: 1.45;
   }
 
-  /* Run multiple paragraphs together while collapsed; line-clamp only clamps inline text. */
-  .clamp :global(p) {
+  /* Per-line numbers stay hidden until the card is open, so the clamp can flow. */
+  .clamp .ln {
+    display: none;
+  }
+
+  /* Run paragraphs together while collapsed; line-clamp only clamps inline text. */
+  .clamp p {
     display: inline;
+    margin: 0;
   }
 
-  .clamp :global(p + p)::before {
+  .clamp p + p::before {
     content: ' ';
+  }
+
+  /* One leading // while collapsed. Each paragraph keeps its own // once open. */
+  .work:not([data-expanded]) .clamp p + p .mark {
+    display: none;
   }
 
   .clamp::after {
@@ -93,21 +322,36 @@ const { Content } = await render(work)
     left: 0;
     right: 0;
     bottom: 0;
-    height: 2rem;
-    background: linear-gradient(to bottom, transparent, var(--color-card));
+    height: 1.15em;
+    background: linear-gradient(to bottom, transparent, var(--work-pane));
+    pointer-events: none;
+  }
+
+  [data-expanded] .body {
+    display: block;
+  }
+
+  [data-expanded] .ln-block {
+    display: none;
   }
 
   [data-expanded] .clamp {
     display: block;
     -webkit-line-clamp: unset;
     max-height: none;
+    overflow: visible;
   }
 
-  [data-expanded] .clamp :global(p) {
+  [data-expanded] .clamp p {
+    display: grid;
+    margin-top: 0.12rem;
+  }
+
+  [data-expanded] .clamp .ln {
     display: block;
   }
 
-  [data-expanded] .clamp :global(p + p)::before {
+  [data-expanded] .clamp p + p::before {
     content: none;
   }
 
@@ -115,8 +359,39 @@ const { Content } = await render(work)
     display: none;
   }
 
-  .clamp :global(p:last-child) {
-    margin-bottom: 0;
+  .toggle {
+    margin: 0;
+    padding: 0.05rem 0;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: var(--work-key);
+    font-family: var(--font-accent);
+    font-size: inherit;
+    font-variation-settings: var(--work-mono);
+    line-height: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .toggle-ui {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .caret {
+    color: var(--work-value);
+  }
+
+  .toggle:hover {
+    background: color-mix(in srgb, var(--color-secondary) 14%, transparent);
+  }
+
+  .toggle:focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
+    background: color-mix(in srgb, var(--color-secondary) 14%, transparent);
   }
 
   @media (min-width: 56em) {
