@@ -1,6 +1,7 @@
 ---
 preHeading: "👋 I'm"
 heading: "Corey Bruyere"
+subheading: "UX Engineer"
 workSectionCtaText: "Work"
 workSectionCtaHref: "#work"
 ---

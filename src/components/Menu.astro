@@ -13,7 +13,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       <ul class="bare-list links">
         {
           nav.map(({ href, text }) => (
-            <li>
+            <li class:list={{ 'nav-home': href === '/' }}>
               <a href={href} aria-current={isActive(href) ? 'page' : undefined}>
                 {isActive(href) && (
                   <svg class="arrow" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true">
@@ -60,11 +60,30 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   })
 
   sync()
+
+  // Over the home page hero band, switch the header to white. On desktop the
+  // sidebar is sticky, so flip back once the band has scrolled out from under it.
+  const header = document.querySelector<HTMLElement>('.header')
+  const hero = document.querySelector<HTMLElement>('[data-hero]')
+  const navEl = header?.querySelector<HTMLElement>('nav')
+  if (header && hero && navEl) {
+    let ticking = false
+    const update = () => {
+      ticking = false
+      header.classList.toggle('on-hero', hero.getBoundingClientRect().bottom > navEl.getBoundingClientRect().bottom + 24)
+    }
+    addEventListener('scroll', () => {
+      if (!ticking) requestAnimationFrame(update)
+      ticking = true
+    }, { passive: true })
+    addEventListener('resize', update)
+    update()
+  }
 </script>
 
 <style>
   .header {
-    position: static;
+    position: relative;
     top: 0;
     z-index: 1000;
   }
@@ -148,6 +167,26 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   }
 
   /* Small phones (400px and under): smaller nav, logo and toggle so everything stays on one row. */
+  /* The logo already links home, so drop Home from the mobile nav to fit Work. */
+  .nav-home {
+    display: none;
+  }
+
+  /* White header while it sits over the home page hero band. */
+  .header :global(a) {
+    transition: color 0.2s ease;
+  }
+
+  .header.on-hero :global(a),
+  .header.on-hero :global(a:hover),
+  .header.on-hero :global(a:focus) {
+    color: #fff;
+  }
+
+  .header.on-hero .links a[aria-current='page'] {
+    text-decoration-color: rgb(255 255 255 / 0.7);
+  }
+
   @media (max-width: 25em) {
     .column {
       padding-left: var(--space-3);
@@ -156,10 +195,12 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
     .column > :global(.header-logo) {
       width: 2rem;
+      margin-right: var(--space-3);
     }
 
     .links {
       font-size: var(--font-1);
+      column-gap: var(--space-3);
     }
 
     .theme-toggle {
@@ -190,6 +231,10 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     .links {
       display: block;
       font-size: inherit;
+    }
+
+    .nav-home {
+      display: list-item;
     }
 
     /* Desktop: the arrow marks the current page instead of the underline. */
