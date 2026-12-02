@@ -20,7 +20,7 @@ const { preHeading, heading, subheading, workSectionCtaHref, workSectionCtaText 
     <About />
   </Hero>
 
-  <div class="home-rail">
+  <section id="posts" class="section grid-8 posts" aria-labelledby="articles-heading">
     <aside class="cta">
       <a class="work-jump nav-type" href={workSectionCtaHref} data-work-jump>
         <span class="work-jump-label">{workSectionCtaText}</span>
@@ -36,89 +36,75 @@ const { preHeading, heading, subheading, workSectionCtaHref, workSectionCtaText 
         </svg>
       </a>
     </aside>
-
-    <section id="posts" class="posts" aria-labelledby="articles-heading">
+    <div class="posts-body">
       <h2 id="articles-heading" class="section-heading">Articles</h2>
       <ul class="post-list">
         {posts.map(post => <PostCard post={post} headingLevel={3} />)}
       </ul>
-    </section>
+    </div>
+  </section>
 
-    <section id="work" class="work-section" aria-labelledby="work-heading">
-      <h2 id="work-heading" class="visually-hidden work-label">Work</h2>
-      <div class="work-heading-slot" data-work-heading-slot aria-hidden="true"></div>
-      <div class="work">
-        <WorkCardList>
-          {work.map(entry => <WorkCard work={entry} headingLevel={3} />)}
-        </WorkCardList>
-      </div>
-    </section>
-  </div>
+  <section id="work" class="section grid-8 work-section" aria-labelledby="work-heading">
+    <h2 id="work-heading" class="visually-hidden work-label">Work</h2>
+    <div class="work-sentinel" data-work-sentinel aria-hidden="true"></div>
+    <div class="work-heading-slot" data-work-heading-slot aria-hidden="true"></div>
+    <div class="work">
+      <WorkCardList>
+        {work.map(entry => <WorkCard work={entry} headingLevel={3} />)}
+      </WorkCardList>
+    </div>
+  </section>
 </Layout>
 
 <script>
-  const railQuery = document.querySelector<HTMLElement>('.home-rail')
   const linkQuery = document.querySelector<HTMLAnchorElement>('[data-work-jump]')
   const slotQuery = document.querySelector<HTMLElement>('[data-work-heading-slot]')
+  const sentinelQuery = document.querySelector<HTMLElement>('[data-work-sentinel]')
   const asideQuery = linkQuery?.closest<HTMLElement>('aside') ?? null
-  const scrollerQuery = document.querySelector<HTMLElement>('#js-work-scroll')
+  const workSectionQuery = document.getElementById('work')
 
-  if (railQuery && linkQuery && slotQuery && asideQuery && scrollerQuery) {
-    const rail: HTMLElement = railQuery
+  if (linkQuery && slotQuery && sentinelQuery && asideQuery && workSectionQuery) {
     const link: HTMLAnchorElement = linkQuery
     const slot: HTMLElement = slotQuery
+    const sentinel: HTMLElement = sentinelQuery
     const aside: HTMLElement = asideQuery
-    const scroller: HTMLElement = scrollerQuery
+    const workSection: HTMLElement = workSectionQuery
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let animating = false
     let settleTimer = 0
+    let labelHeight = 0
+    let pinnedTop = 72
+    let frame = 0
+    // Gap (sentinel top minus the pinned label bottom) at which the last morph fired.
+    let tripGap = 0
 
-    const atEnd = () => scroller.dataset.atEnd === 'true'
-
-    function place() {
-      const origin = aside.getBoundingClientRect()
-      const target = slot.getBoundingClientRect()
-      link.style.setProperty('--jump-top', `${target.top - origin.top}px`)
-      link.style.setProperty('--jump-left', `${target.left - origin.left}px`)
-    }
-
-    function fitSlot() {
-      slot.style.height = `${link.offsetHeight}px`
+    function rememberLabel() {
+      if (link.classList.contains('is-end')) return
+      labelHeight = link.getBoundingClientRect().height
+      const top = parseFloat(getComputedStyle(link).top)
+      if (Number.isFinite(top)) pinnedTop = top
     }
 
     function morph(next: boolean) {
       const current = link.classList.contains('is-end')
-      if (current === next) {
-        if (next) {
-          fitSlot()
-          place()
-        }
-        return
-      }
+      if (current === next) return
 
+      rememberLabel()
       const reduced = motion.matches
       const first = reduced ? null : link.getBoundingClientRect()
       const firstFont = reduced ? 0 : parseFloat(getComputedStyle(link).fontSize)
 
       if (!reduced) {
-        animating = true
         link.style.transition = 'none'
       }
 
-      rail.classList.toggle('is-at-end', next)
+      if (next) slot.appendChild(link)
+      else aside.appendChild(link)
+      workSection.classList.toggle('is-headed', next)
       link.classList.toggle('is-end', next)
-
-      if (next) {
-        fitSlot()
-        place()
-      } else {
-        slot.style.height = ''
-      }
 
       if (reduced) {
         link.style.transition = ''
         link.style.transform = ''
-        animating = false
         return
       }
 
@@ -127,7 +113,6 @@ const { preHeading, heading, subheading, workSectionCtaHref, workSectionCtaText 
       const scale = lastFont ? firstFont / lastFont : 1
       const dx = first!.left + first!.width / 2 - (last.left + last.width / 2)
       const dy = first!.top + first!.height / 2 - (last.top + last.height / 2)
-      // vertical-rl Latin text is horizontal text rotated 90° clockwise.
       const rotate = next ? 90 : -90
       link.style.transform = `translate(${dx}px, ${dy}px) rotate(${rotate}deg) scale(${scale})`
 
@@ -135,71 +120,97 @@ const { preHeading, heading, subheading, workSectionCtaHref, workSectionCtaText 
         link.style.transition = ''
         link.style.transform = ''
       }
-      // Commit the inverted frame, then let the stylesheet transition run.
-      // A later clear guarantees a stuck transform cannot hide the heading.
       requestAnimationFrame(() => {
         void link.offsetWidth
         requestAnimationFrame(clearInvert)
       })
       window.clearTimeout(settleTimer)
-      settleTimer = window.setTimeout(() => {
-        clearInvert()
-        animating = false
-      }, 800)
+      settleTimer = window.setTimeout(clearInvert, 800)
     }
 
-    link.addEventListener('transitionend', event => {
-      if (event.target !== link || event.propertyName !== 'transform') return
-      animating = false
-      if (link.classList.contains('is-end')) {
-        fitSlot()
-        place()
+    // Sentinel sits on the slider's top edge and does not move when the heading
+    // slot opens beneath it. `gap` is how far that edge still is below the
+    // pinned label. Morph just before they would meet. On a short page the
+    // edge never gets that close, so also morph at the closest the scroll
+    // allows — otherwise 768/1100 would keep the vertical label above the cards.
+    function updateFromScroll() {
+      rememberLabel()
+      const top = sentinel.getBoundingClientRect().top
+      const pinnedBottom = pinnedTop + labelHeight
+      const gap = top - pinnedBottom
+      const remain = Math.max(0, document.documentElement.scrollHeight - window.scrollY - window.innerHeight)
+      const closestGap = gap - remain
+      const lead = 72
+      const morphed = link.classList.contains('is-end')
+      if (!morphed) {
+        const trigger = Math.max(lead, closestGap)
+        if (gap <= trigger + 0.5) {
+          tripGap = trigger
+          morph(true)
+        }
+      } else if (gap > tripGap + 96) {
+        morph(false)
       }
+    }
+
+    function schedule() {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        updateFromScroll()
+      })
+    }
+
+    let boundary: IntersectionObserver | null = null
+    function bindBoundary() {
+      boundary?.disconnect()
+      rememberLabel()
+      const offset = Math.ceil(pinnedTop)
+      boundary = new IntersectionObserver(() => schedule(), {
+        root: null,
+        rootMargin: `-${offset}px 0px -20% 0px`,
+        threshold: [0, 1],
+      })
+      boundary.observe(sentinel)
+    }
+
+    addEventListener('scroll', schedule, { passive: true })
+    addEventListener('resize', () => {
+      rememberLabel()
+      if (link.classList.contains('is-end')) {
+        const top = sentinel.getBoundingClientRect().top
+        const gap = top - (pinnedTop + labelHeight)
+        const remain = Math.max(0, document.documentElement.scrollHeight - window.scrollY - window.innerHeight)
+        tripGap = Math.max(72, gap - remain)
+      }
+      bindBoundary()
+      schedule()
     })
 
-    scroller.addEventListener('workscrollboundary', event => {
-      const detail = (event as CustomEvent<{ atEnd?: boolean }>).detail
-      morph(detail?.atEnd === true)
-    })
-
-    morph(atEnd())
-    requestAnimationFrame(() => morph(atEnd()))
-
-    const observer = new ResizeObserver(() => {
-      if (animating || !link.classList.contains('is-end')) return
-      fitSlot()
-      place()
-    })
-    observer.observe(rail)
-    observer.observe(slot)
-    const posts = document.getElementById('posts')
-    const workSection = document.getElementById('work')
-    if (posts) observer.observe(posts)
-    if (workSection) observer.observe(workSection)
+    rememberLabel()
+    bindBoundary()
+    schedule()
   }
 </script>
 
 <style>
-  .home-rail {
-    /* Same fluid display scale as the /articles title, capped a step lower. */
+  .posts,
+  .work-section {
     --section-heading-size: max(var(--font-5), min(var(--font-4) + 1.25vw, var(--font-6)));
-    --rail-pad-left: var(--space-2);
-    --rail-pad-right: var(--space-4);
-
-    position: relative;
-    display: grid;
-    /* A fixed gutter. The link can leave the flow when it morphs without the column collapsing onto the cards. */
-    --rail-size: 4.5rem;
-    grid-template-columns: var(--rail-size) repeat(7, minmax(0, 1fr));
-    padding: var(--space-3) var(--rail-pad-right) 0 var(--rail-pad-left);
   }
 
+  .posts {
+    padding-left: var(--space-2);
+  }
+
+  /* Sticky only inside the articles section, so the label cannot travel into the slider. */
   .cta {
     grid-column: 1;
-    grid-row: 1 / span 2;
     position: relative;
-    z-index: 102;
+    z-index: 2;
+    padding: var(--space-4) 0 var(--space-3);
     pointer-events: none;
+    overflow: clip;
   }
 
   .work-jump {
@@ -247,9 +258,8 @@ const { preHeading, heading, subheading, workSectionCtaHref, workSectionCtaText 
     /* Keep the chevron upright inside vertical-rl text. Stroke is 4.5/32 em ≈ 0.14em. */
     writing-mode: horizontal-tb;
   }
-  .posts {
-    grid-column: 2 / -1;
-    grid-row: 1;
+  .posts-body {
+    grid-column: 2 / span 7;
     min-width: 0;
     padding-top: var(--space-4);
   }
@@ -274,34 +284,36 @@ const { preHeading, heading, subheading, workSectionCtaHref, workSectionCtaText 
   }
 
   .work-section {
-    grid-column: 2 / -1;
-    grid-row: 2;
-    min-width: 0;
-    padding-top: var(--space-3);
+    position: relative;
   }
 
   .work-label {
     pointer-events: none;
   }
 
-  .work-heading-slot {
+  .work-sentinel {
+    grid-column: 1 / -1;
     height: 0;
   }
 
-  .home-rail.is-at-end .work-heading-slot {
-    height: calc(var(--section-heading-size) * 1.15);
+  .work-heading-slot {
+    grid-column: 2 / span 7;
+    min-height: 0;
+  }
+
+  .work-section.is-headed .work-heading-slot {
+    margin-bottom: var(--space-3);
   }
 
   .work {
-    margin-right: calc(var(--rail-pad-right) * -1);
+    grid-column: 1 / span 8;
+    margin: 0 calc(var(--space-4) * -1);
     min-width: 0;
   }
 
   .work-jump.is-end {
-    position: absolute;
-    top: var(--jump-top, 0px);
-    left: var(--jump-left, 0px);
-    right: auto;
+    position: relative;
+    top: auto;
     margin: 0;
     gap: 0;
     color: var(--color-text);
@@ -338,18 +350,12 @@ const { preHeading, heading, subheading, workSectionCtaHref, workSectionCtaText 
   }
 
   @media (min-width: 42em) {
-    .home-rail {
-      --rail-pad-left: var(--space-3);
+    .posts {
+      padding-left: var(--space-3);
     }
 
     .work {
-      margin-right: 0;
-    }
-  }
-
-  @media (min-width: 56em) {
-    .home-rail {
-      --rail-pad-right: var(--space-3);
+      margin: 0;
     }
   }
 

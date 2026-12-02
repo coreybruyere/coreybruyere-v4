@@ -18,15 +18,9 @@
     scroller.dataset.autoscrollBound = 'true'
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)')
-    // px/s. Eases within EDGE px of either end.
-    // The start still reverses. The end parks so the Work link can hold its
-    // heading state instead of bouncing back through that animation.
+    // px/s. Eases within EDGE px of either end, then reverses.
     const SPEED = 32
     const EDGE = 80
-    // Browsers clamp scrollLeft a few px short of scrollWidth - clientWidth
-    // (subpixels, overlay scrollbars, the trailing spacer). Treat that as the end.
-    const END_ENTER = 32
-    const END_LEAVE = 80
 
     let hovering = false
     let focused = false
@@ -41,13 +35,6 @@
     let programmedAt = 0
     let programmedTo = position
     let idleTimer = 0
-    let atEnd = false
-    scroller.dataset.atEnd = 'false'
-
-    // Remaining distance, never rounded in a way that hides a shortfall.
-    function gapToEnd() {
-      return scroller.scrollWidth - scroller.clientWidth - scroller.scrollLeft
-    }
 
     // WebKit paints a fractional scrollLeft a pixel off once motion stops.
     // Land on a whole pixel when auto-scroll pauses so the edge fade stays flush.
@@ -58,21 +45,6 @@
       programmedTo = snapped
       programmedAt = performance.now()
       scroller.scrollLeft = snapped
-    }
-
-    function syncBoundary() {
-      const max = scroller.scrollWidth - scroller.clientWidth
-      const gap = gapToEnd()
-      let next = atEnd
-      if (max <= 1) next = false
-      else if (!atEnd && gap <= END_ENTER) next = true
-      else if (atEnd && gap > END_LEAVE) next = false
-      if (next !== atEnd) {
-        atEnd = next
-        scroller.dataset.atEnd = String(next)
-        scroller.dispatchEvent(new CustomEvent('workscrollboundary', { bubbles: true, detail: { atEnd: next } }))
-      }
-      return atEnd
     }
 
     const expanded = () => !!scroller.querySelector('[data-work-card][data-expanded]')
@@ -92,7 +64,7 @@
     }
 
     function start() {
-      if (frame || hardStop() || atEnd) return
+      if (frame || hardStop()) return
       lastTime = 0
       frame = requestAnimationFrame(tick)
     }
@@ -105,10 +77,9 @@
         return
       }
       frame = requestAnimationFrame(tick)
-      if (atEnd || softPause()) {
+      if (softPause()) {
         snapToPixel()
         lastTime = 0
-        if (atEnd) stop()
         return
       }
       if (!lastTime) {
@@ -122,11 +93,9 @@
       const remaining = direction > 0 ? max - position : position
       const pace = remaining >= EDGE ? 1 : 0.55 + 0.45 * (remaining / EDGE)
       position += direction * SPEED * pace * dt
-      let parked = false
-      if (position >= max - END_ENTER) {
+      if (position >= max) {
         position = max
         direction = -1
-        parked = true
       } else if (position <= 0) {
         position = 0
         direction = 1
@@ -134,13 +103,6 @@
       programmedTo = position
       programmedAt = performance.now()
       scroller.scrollLeft = position
-      // Read the clamped scrollLeft. A value a couple of px short of max is still the end.
-      if (parked || gapToEnd() <= END_ENTER) {
-        position = scroller.scrollLeft
-        direction = -1
-        syncBoundary()
-        stop()
-      }
     }
 
     function hold(ms = 700) {
@@ -152,23 +114,15 @@
     }
 
     scroller.addEventListener('scroll', () => {
-      const programmatic = performance.now() - programmedAt < 120 && Math.abs(scroller.scrollLeft - programmedTo) < 4
-      // Keep the fractional position during auto-scroll. A user scroll replaces it.
-      if (!programmatic) {
-        position = scroller.scrollLeft
-        hold()
-      }
-      if (syncBoundary()) stop()
-      else if (!programmatic) start()
+      if (performance.now() - programmedAt < 100 && Math.abs(scroller.scrollLeft - programmedTo) < 2) return
+      position = scroller.scrollLeft
+      hold()
     }, { passive: true })
 
     scroller.addEventListener('scrollend', () => {
       if (pointing) return
       settling = false
       window.clearTimeout(idleTimer)
-      position = scroller.scrollLeft
-      if (syncBoundary()) stop()
-      else start()
     })
 
     scroller.addEventListener('wheel', () => hold(), { passive: true })
@@ -266,11 +220,9 @@
 
     window.addEventListener('resize', () => {
       position = scroller.scrollLeft
-      if (syncBoundary()) stop()
-      else start()
+      start()
     })
 
-    syncBoundary()
     if (!motion.matches) start()
   }
 </script>
@@ -340,6 +292,23 @@
 
   .blank {
     margin-left: var(--space-4);
+  }
+
+  @media (min-width: 42em) {
+    .wrap {
+      margin-left: -9.5rem;
+      padding-left: var(--space-2);
+    }
+
+    .list {
+      padding-left: 9.5rem;
+    }
+  }
+
+  @media (min-width: 56em) {
+    .wrap {
+      padding-left: 0;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
