@@ -9,8 +9,8 @@ export const site = {
 }
 
 export const nav = [
-  { href: '/', text: 'Home' },
   { href: '/about/', text: 'About' },
-  { href: '/#work', text: 'Work' },
+  { href: '/work/', text: 'Work' },
+  { href: '/articles/', text: 'Articles' },
   { href: '/contact/', text: 'Contact' },
 ]

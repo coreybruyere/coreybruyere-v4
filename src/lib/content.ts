@@ -33,3 +33,12 @@ export function excerpt(markdown = '', length = 180) {
   if (text.length <= length) return text
   return text.slice(0, text.lastIndexOf(' ', length)).replace(/[.,;:!?-]+$/, '') + '…'
 }
+
+// One-line description: the meta description if there is one, otherwise the
+// first sentence of the body (headings skipped).
+export function describe(entry: { body?: string; data: { metaDescription?: string } }) {
+  if (entry.data.metaDescription) return entry.data.metaDescription
+  const text = excerpt((entry.body ?? '').replace(/^#{1,6} .*$/gm, ''), 400)
+  const sentence = text.match(/^(.{40,220}?[.!?])(\s|$)/)?.[1]
+  return sentence ?? excerpt((entry.body ?? '').replace(/^#{1,6} .*$/gm, ''), 160)
+}

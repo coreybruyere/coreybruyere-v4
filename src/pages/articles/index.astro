@@ -1,0 +1,85 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import PageTitleSection from '../../components/PageTitleSection.astro'
+import { describe, formatDate, getPosts, isoDate } from '../../lib/content'
+
+const posts = await getPosts()
+const description = 'Articles by Corey Bruyere on front-end development, UX engineering, CSS, and design systems.'
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Articles',
+  description,
+  url: new URL('/articles/', Astro.site).href,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: posts.map((post, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: new URL(`/${post.id}/`, Astro.site).href,
+      name: post.data.title,
+    })),
+  },
+}
+---
+
+<Layout title="Articles" description={description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <PageTitleSection id="articles" title="Articles">
+    <p class="intro">Notes on front-end development, UX engineering, and design systems.</p>
+    <ol class="bare-list articles">
+      {
+        posts.map(post => (
+          <li>
+            <article>
+              <time class="accent" datetime={isoDate(post.data.publishDate)}>
+                {formatDate(post.data.publishDate)}
+              </time>
+              <h2>
+                <a href={`/${post.id}/`}>{post.data.title}</a>
+              </h2>
+              <p>{describe(post)}</p>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+  </PageTitleSection>
+</Layout>
+
+<style>
+  .intro {
+    margin-bottom: var(--space-5);
+  }
+
+  .articles {
+    display: grid;
+    gap: var(--space-5);
+    margin-bottom: var(--space-6);
+  }
+
+  time {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--color-primary);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-4);
+  }
+
+  h2 a {
+    text-decoration: none;
+  }
+
+  h2 a:hover,
+  h2 a:focus {
+    text-decoration: underline;
+  }
+
+  p {
+    margin: 0;
+  }
+</style>
