@@ -20,9 +20,13 @@
     scroller.dataset.autoscrollBound = 'true'
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)')
-    // px/s. Eases down within this many pixels of either end, then reverses.
+    // px/s. Eases within EDGE px of either end.
+    // The start still reverses. The end parks so the Work link can hold its
+    // heading state instead of bouncing back through that animation.
     const SPEED = 32
     const EDGE = 80
+    const END_ENTER = 4
+    const END_LEAVE = 16
 
     let hovering = false
     let focused = false
@@ -37,6 +41,23 @@
     let programmedAt = 0
     let programmedTo = position
     let idleTimer = 0
+    let atEnd = false
+    scroller.dataset.atEnd = 'false'
+
+    function syncBoundary() {
+      const max = Math.round(scroller.scrollWidth - scroller.clientWidth)
+      const left = Math.round(scroller.scrollLeft)
+      let next = atEnd
+      if (max <= 1) next = false
+      else if (!atEnd && left >= max - END_ENTER) next = true
+      else if (atEnd && left < max - END_LEAVE) next = false
+      if (next !== atEnd) {
+        atEnd = next
+        scroller.dataset.atEnd = String(next)
+        scroller.dispatchEvent(new CustomEvent('workscrollboundary', { bubbles: true, detail: { atEnd: next } }))
+      }
+      return atEnd
+    }
 
     const expanded = () => !!scroller.querySelector('[data-work-card][data-expanded]')
     const hardStop = () => motion.matches || !inView || document.hidden
@@ -55,7 +76,7 @@
     }
 
     function start() {
-      if (frame || hardStop()) return
+      if (frame || hardStop() || atEnd) return
       lastTime = 0
       frame = requestAnimationFrame(tick)
     }
@@ -67,8 +88,9 @@
         return
       }
       frame = requestAnimationFrame(tick)
-      if (softPause()) {
+      if (atEnd || softPause()) {
         lastTime = 0
+        if (atEnd) stop()
         return
       }
       if (!lastTime) {
@@ -82,9 +104,11 @@
       const remaining = direction > 0 ? max - position : position
       const pace = remaining >= EDGE ? 1 : 0.55 + 0.45 * (remaining / EDGE)
       position += direction * SPEED * pace * dt
-      if (position >= max) {
+      let parked = false
+      if (position >= max - END_ENTER) {
         position = max
         direction = -1
+        parked = true
       } else if (position <= 0) {
         position = 0
         direction = 1
@@ -92,6 +116,10 @@
       programmedTo = position
       programmedAt = performance.now()
       scroller.scrollLeft = position
+      if (parked) {
+        syncBoundary()
+        stop()
+      }
     }
 
     function hold(ms = 700) {
@@ -107,6 +135,8 @@
       if (performance.now() - programmedAt < 100 && Math.abs(scroller.scrollLeft - programmedTo) < 2) return
       position = scroller.scrollLeft
       hold()
+      if (syncBoundary()) stop()
+      else start()
     }, { passive: true })
 
     scroller.addEventListener('scrollend', () => {
@@ -189,6 +219,13 @@
     }, { threshold: 0.2 })
     observer.observe(scroller)
 
+    window.addEventListener('resize', () => {
+      position = scroller.scrollLeft
+      if (syncBoundary()) stop()
+      else start()
+    })
+
+    syncBoundary()
     if (!motion.matches) start()
   }
 </script>

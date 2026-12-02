@@ -5,10 +5,13 @@ import { excerpt, formatDate, isoDate } from '../lib/content'
 interface Props {
   post: Post
   excerptLength?: number
+  /** Home passes 3 so card titles sit under the section headings. */
+  headingLevel?: 2 | 3
 }
 
-const { post, excerptLength = 180 } = Astro.props
+const { post, excerptLength = 180, headingLevel = 2 } = Astro.props
 const { title, publishDate } = post.data
+const TitleTag = headingLevel === 3 ? 'h3' : 'h2'
 ---
 
 <li class="card card--hoverable post">
@@ -16,7 +19,7 @@ const { title, publishDate } = post.data
     <header>
       <time class="accent" datetime={isoDate(publishDate)}>{formatDate(publishDate)}</time>
       <a href={`/${post.id}/`}>
-        <h2>{title}</h2>
+        <TitleTag class="title">{title}</TitleTag>
       </a>
     </header>
     <p class="excerpt">{excerpt(post.body, excerptLength)}</p>
@@ -47,16 +50,18 @@ const { title, publishDate } = post.data
     z-index: 0;
   }
 
-  a:hover h2,
-  a:active h2 {
+  a:hover .title,
+  a:active .title {
     text-decoration: underline;
   }
 
-  h2 {
+  .title {
     margin: 0;
+    /* Lock the previous h2 size so an h3 on the home page looks the same. */
+    font-size: var(--font-5);
   }
 
-  h2::after {
+  .title::after {
     content: '(unread)';
     display: inline-block;
     margin-left: var(--space-2);
@@ -71,7 +76,7 @@ const { title, publishDate } = post.data
   }
 
   /* Browsers only allow color changes for :visited, so hide the label by matching the card. */
-  a:visited h2::after {
+  a:visited .title::after {
     color: var(--color-card);
   }
 
