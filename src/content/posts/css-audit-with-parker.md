@@ -1,7 +1,7 @@
 ---
 title: "CSS audit with Parker"
 publishDate: "2016-06-06"
-metaDescription: "CSS audit with Park"
+metaDescription: "Auditing this site's CSS with Parker, a stylesheet analysis tool, following Harry Roberts' article on improving CSS."
 tags: ["css","performance","development"]
 heroImage: "./images/css-audit-with-parker-sailing-around-the-bay.jpg"
 heroImageAlt: "sailing-around-the-bay"

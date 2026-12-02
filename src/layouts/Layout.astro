@@ -10,9 +10,11 @@ interface Props {
   description?: string
   image?: string
   article?: boolean
+  /** Path to this page's Markdown twin, e.g. /about.md (see llms.txt). */
+  markdown?: string
 }
 
-const { title, description = site.description, image = site.shareImage, article = false } = Astro.props
+const { title, description = site.description, image = site.shareImage, article = false, markdown } = Astro.props
 const fullTitle = title ? `${title} - ${site.title}` : site.title
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const ogImage = new URL(image, Astro.site)
@@ -28,6 +30,7 @@ const ogImage = new URL(image, Astro.site)
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
 
     <meta property="og:title" content={fullTitle} />
     <meta property="og:type" content={article ? 'article' : 'website'} />

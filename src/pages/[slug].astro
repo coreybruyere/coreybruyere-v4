@@ -29,7 +29,7 @@ const description = entry.data.metaDescription ?? excerpt(entry.body, 160)
 const image = props.kind === 'post' ? props.entry.data.heroImage?.src : undefined
 ---
 
-<Layout title={entry.data.title} description={description} image={image} article={props.kind === 'post'}>
+<Layout title={entry.data.title} description={description} image={image} article={props.kind === 'post'} markdown={`/${entry.id}.md`}>
   <PageTitleSection id={entry.data.title} title={entry.data.title} isArticle>
     {
       props.kind === 'post' && (
