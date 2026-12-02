@@ -3,13 +3,11 @@
 ---
 
 <div class="wrap">
-  <div class="scroll" id="js-work-scroll">
-    <span class="fade fade-start" aria-hidden="true"></span>
+  <div class="scroll" id="js-work-scroll" tabindex="0" aria-label="Projects">
     <ul class="bare-list list">
       <slot />
       <li class="blank" aria-hidden="true">&nbsp;</li>
     </ul>
-    <span class="fade fade-end" aria-hidden="true"></span>
   </div>
 </div>
 
@@ -20,7 +18,7 @@
     scroller.dataset.autoscrollBound = 'true'
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const canHover = window.matchMedia('(hover: hover) and (pointer: fine)')
-    // px/s. Eases down within this many pixels of either end, then reverses.
+    // px/s. Eases within EDGE px of either end, then reverses.
     const SPEED = 32
     const EDGE = 80
 
@@ -37,6 +35,17 @@
     let programmedAt = 0
     let programmedTo = position
     let idleTimer = 0
+
+    // WebKit paints a fractional scrollLeft a pixel off once motion stops.
+    // Land on a whole pixel when auto-scroll pauses so the edge fade stays flush.
+    function snapToPixel() {
+      const snapped = Math.round(scroller.scrollLeft)
+      position = snapped
+      if (Math.abs(scroller.scrollLeft - snapped) < 0.01) return
+      programmedTo = snapped
+      programmedAt = performance.now()
+      scroller.scrollLeft = snapped
+    }
 
     const expanded = () => !!scroller.querySelector('[data-work-card][data-expanded]')
     const hardStop = () => motion.matches || !inView || document.hidden
@@ -62,12 +71,14 @@
 
     function tick(now: number) {
       if (hardStop()) {
+        snapToPixel()
         frame = 0
         lastTime = 0
         return
       }
       frame = requestAnimationFrame(tick)
       if (softPause()) {
+        snapToPixel()
         lastTime = 0
         return
       }
@@ -102,7 +113,6 @@
       }, ms)
     }
 
-    // Ignore the scroll events caused by the animation itself.
     scroller.addEventListener('scroll', () => {
       if (performance.now() - programmedAt < 100 && Math.abs(scroller.scrollLeft - programmedTo) < 2) return
       position = scroller.scrollLeft
@@ -148,6 +158,25 @@
       hovering = false
     })
 
+    scroller.addEventListener('keydown', event => {
+      if (event.target !== scroller) return
+      const line = 72
+      const page = Math.max(160, scroller.clientWidth * 0.85)
+      const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth)
+      let next = scroller.scrollLeft
+      switch (event.key) {
+        case 'ArrowRight': next += line; break
+        case 'ArrowLeft': next -= line; break
+        case 'PageDown': next += page; break
+        case 'PageUp': next -= page; break
+        case 'Home': next = 0; break
+        case 'End': next = max; break
+        default: return
+      }
+      event.preventDefault()
+      scroller.scrollLeft = Math.min(max, Math.max(0, next))
+    })
+
     scroller.addEventListener('focusin', () => {
       focused = true
     })
@@ -189,6 +218,11 @@
     }, { threshold: 0.2 })
     observer.observe(scroller)
 
+    window.addEventListener('resize', () => {
+      position = scroller.scrollLeft
+      start()
+    })
+
     if (!motion.matches) start()
   }
 </script>
@@ -200,13 +234,54 @@
     padding: 0.125rem 0;
   }
 
-  /* overflow-x also clips vertically, so leave room for the cards' shadows. */
+  /* Fades are painted on the wrapper, not inside the scrolling box. A 2px
+     bleed of solid background covers the edge if WebKit rounds the layer. */
+  .wrap::before,
+  .wrap::after {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    bottom: 0;
+    width: calc(2rem + 3px);
+    pointer-events: none;
+  }
+
+  .wrap::before {
+    left: -2px;
+    background: linear-gradient(to right, var(--color-background) 0 3px, transparent);
+  }
+
+  .wrap::after {
+    right: -2px;
+    background: linear-gradient(to left, var(--color-background) 0 3px, transparent);
+  }
+
+  /* overflow-x also clips vertically, so leave room for the cards' shadows.
+     The scrollbar is hidden; wheel, touch, and keyboard scrolling still work. */
   .scroll {
     overflow-x: auto;
     overscroll-behavior-x: contain;
     padding-top: var(--space-4);
     padding-bottom: var(--space-5);
     scroll-behavior: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scroll::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .scroll:focus {
+    outline: none;
+  }
+
+  .scroll:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: -2px;
   }
 
   .list {
@@ -217,25 +292,6 @@
 
   .blank {
     margin-left: var(--space-4);
-  }
-
-  .fade {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 2rem;
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  .fade-start {
-    left: 0;
-    background: linear-gradient(to left, transparent, var(--color-background));
-  }
-
-  .fade-end {
-    right: 0;
-    background: linear-gradient(to right, transparent, var(--color-background));
   }
 
   @media (min-width: 42em) {

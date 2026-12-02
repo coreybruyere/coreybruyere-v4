@@ -4,9 +4,12 @@ import type { CollectionEntry } from 'astro:content'
 
 interface Props {
   work: CollectionEntry<'work'>
+  /** Home passes 3 so card titles sit under the section headings. */
+  headingLevel?: 2 | 3
 }
 
-const { work } = Astro.props
+const { work, headingLevel = 2 } = Astro.props
+const TitleTag = headingLevel === 3 ? 'h3' : 'h2'
 
 // Filename id (hart-com.md -> hart-com). Fall back to a slug of the title.
 const slug = (work.id.split('/').pop() ?? work.data.title)
@@ -58,10 +61,10 @@ const numbered = lines.map((line, index) => ({ ...line, n: index + 2 }))
       <span class="tab is-active">Console</span>
     </div>
     <div class="pane">
-      <h2 class="title">
+      <TitleTag class="title">
         <span class="ln" aria-hidden="true">1</span>
         <span class="src"><span class="mark" aria-hidden="true">// </span>{work.data.title}</span>
-      </h2>
+      </TitleTag>
       <div class="body">
         <span class="ln ln-block" aria-hidden="true">2</span>
         <div class="clamp" id={bodyId} data-clamp>

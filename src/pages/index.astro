@@ -20,69 +20,333 @@ const { preHeading, heading, subheading, workSectionCtaHref, workSectionCtaText 
     <About />
   </Hero>
 
-  <section id="posts" class="section grid-8 posts">
+  <section id="posts" class="section grid-8 posts" aria-labelledby="articles-heading">
     <aside class="cta">
-      <a class="vertical nav-type" href={workSectionCtaHref}>
-        {workSectionCtaText}
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true">
-          <path d="M0 6a.5.5 0 01.853-.354l8.646 8.646 8.646-8.646a.5.5 0 01.707.707l-9 9a.5.5 0 01-.707 0l-9-9a.498.498 0 01-.146-.354z" />
+      <a class="work-jump nav-type" href={workSectionCtaHref} data-work-jump>
+        <span class="work-jump-label">{workSectionCtaText}</span>
+        <svg class="work-jump-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path
+            d="M4 9 L16 22 L28 9"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
         </svg>
       </a>
     </aside>
-    <ul class="post-list">
-      {posts.map(post => <PostCard post={post} />)}
-    </ul>
+    <div class="posts-body">
+      <h2 id="articles-heading" class="section-heading">Articles</h2>
+      <ul class="post-list">
+        {posts.map(post => <PostCard post={post} headingLevel={3} />)}
+      </ul>
+    </div>
   </section>
 
-  <section id="work" class="section grid-8">
+  <section id="work" class="section grid-8 work-section" aria-labelledby="work-heading">
+    <h2 id="work-heading" class="visually-hidden work-label">Work</h2>
+    <div class="work-sentinel" data-work-sentinel aria-hidden="true"></div>
+    <div class="work-heading-slot" data-work-heading-slot aria-hidden="true"></div>
     <div class="work">
       <WorkCardList>
-        {work.map(entry => <WorkCard work={entry} />)}
+        {work.map(entry => <WorkCard work={entry} headingLevel={3} />)}
       </WorkCardList>
     </div>
   </section>
 </Layout>
 
+<script>
+  const linkQuery = document.querySelector<HTMLAnchorElement>('[data-work-jump]')
+  const slotQuery = document.querySelector<HTMLElement>('[data-work-heading-slot]')
+  const sentinelQuery = document.querySelector<HTMLElement>('[data-work-sentinel]')
+  const asideQuery = linkQuery?.closest<HTMLElement>('aside') ?? null
+  const workSectionQuery = document.getElementById('work')
+
+  if (linkQuery && slotQuery && sentinelQuery && asideQuery && workSectionQuery) {
+    const link: HTMLAnchorElement = linkQuery
+    const slot: HTMLElement = slotQuery
+    const sentinel: HTMLElement = sentinelQuery
+    const aside: HTMLElement = asideQuery
+    const workSection: HTMLElement = workSectionQuery
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let settleTimer = 0
+    let labelHeight = 0
+    let pinnedTop = 72
+    let frame = 0
+    // Gap (sentinel top minus the pinned label bottom) at which the last morph fired.
+    let tripGap = 0
+
+    function rememberLabel() {
+      if (link.classList.contains('is-end')) return
+      labelHeight = link.getBoundingClientRect().height
+      const top = parseFloat(getComputedStyle(link).top)
+      if (Number.isFinite(top)) pinnedTop = top
+    }
+
+    function morph(next: boolean) {
+      const current = link.classList.contains('is-end')
+      if (current === next) return
+
+      rememberLabel()
+      const reduced = motion.matches
+      const first = reduced ? null : link.getBoundingClientRect()
+      const firstFont = reduced ? 0 : parseFloat(getComputedStyle(link).fontSize)
+
+      if (!reduced) {
+        link.style.transition = 'none'
+      }
+
+      if (next) slot.appendChild(link)
+      else aside.appendChild(link)
+      workSection.classList.toggle('is-headed', next)
+      link.classList.toggle('is-end', next)
+
+      if (reduced) {
+        link.style.transition = ''
+        link.style.transform = ''
+        return
+      }
+
+      const last = link.getBoundingClientRect()
+      const lastFont = parseFloat(getComputedStyle(link).fontSize) || firstFont
+      const scale = lastFont ? firstFont / lastFont : 1
+      const dx = first!.left + first!.width / 2 - (last.left + last.width / 2)
+      const dy = first!.top + first!.height / 2 - (last.top + last.height / 2)
+      const rotate = next ? 90 : -90
+      link.style.transform = `translate(${dx}px, ${dy}px) rotate(${rotate}deg) scale(${scale})`
+
+      const clearInvert = () => {
+        link.style.transition = ''
+        link.style.transform = ''
+      }
+      requestAnimationFrame(() => {
+        void link.offsetWidth
+        requestAnimationFrame(clearInvert)
+      })
+      window.clearTimeout(settleTimer)
+      settleTimer = window.setTimeout(clearInvert, 800)
+    }
+
+    // Sentinel sits on the slider's top edge and does not move when the heading
+    // slot opens beneath it. `gap` is how far that edge still is below the
+    // pinned label. Morph just before they would meet. On a short page the
+    // edge never gets that close, so also morph at the closest the scroll
+    // allows — otherwise 768/1100 would keep the vertical label above the cards.
+    function updateFromScroll() {
+      rememberLabel()
+      const top = sentinel.getBoundingClientRect().top
+      const pinnedBottom = pinnedTop + labelHeight
+      const gap = top - pinnedBottom
+      const remain = Math.max(0, document.documentElement.scrollHeight - window.scrollY - window.innerHeight)
+      const closestGap = gap - remain
+      const lead = 72
+      const morphed = link.classList.contains('is-end')
+      if (!morphed) {
+        const trigger = Math.max(lead, closestGap)
+        if (gap <= trigger + 0.5) {
+          tripGap = trigger
+          morph(true)
+        }
+      } else if (gap > tripGap + 96) {
+        morph(false)
+      }
+    }
+
+    function schedule() {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        updateFromScroll()
+      })
+    }
+
+    let boundary: IntersectionObserver | null = null
+    function bindBoundary() {
+      boundary?.disconnect()
+      rememberLabel()
+      const offset = Math.ceil(pinnedTop)
+      boundary = new IntersectionObserver(() => schedule(), {
+        root: null,
+        rootMargin: `-${offset}px 0px -20% 0px`,
+        threshold: [0, 1],
+      })
+      boundary.observe(sentinel)
+    }
+
+    addEventListener('scroll', schedule, { passive: true })
+    addEventListener('resize', () => {
+      rememberLabel()
+      if (link.classList.contains('is-end')) {
+        const top = sentinel.getBoundingClientRect().top
+        const gap = top - (pinnedTop + labelHeight)
+        const remain = Math.max(0, document.documentElement.scrollHeight - window.scrollY - window.innerHeight)
+        tripGap = Math.max(72, gap - remain)
+      }
+      bindBoundary()
+      schedule()
+    })
+
+    rememberLabel()
+    bindBoundary()
+    schedule()
+  }
+</script>
+
 <style>
+  .posts,
+  .work-section {
+    --section-heading-size: max(var(--font-5), min(var(--font-4) + 1.25vw, var(--font-6)));
+  }
+
   .posts {
     padding-left: var(--space-2);
   }
 
+  /* Sticky only inside the articles section, so the label cannot travel into the slider. */
   .cta {
-    grid-column: 1 / span 1;
+    grid-column: 1;
+    position: relative;
+    z-index: 2;
     padding: var(--space-4) 0 var(--space-3);
+    pointer-events: none;
+    overflow: clip;
   }
 
-  .vertical {
+  .work-jump {
     position: sticky;
     top: 4.5rem;
+    z-index: 1;
     display: flex;
     align-items: center;
-    margin: 0 auto;
-    width: fit-content;
+    gap: var(--space-2);
+    width: max-content;
+    margin-top: var(--space-4);
+    margin-inline: auto;
+    color: var(--color-secondary);
     font-size: var(--font-5);
+    line-height: 1.15;
     text-decoration: none;
     writing-mode: vertical-rl;
+    transform-origin: center center;
+    pointer-events: auto;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .vertical svg {
-    margin-top: var(--space-2);
-    fill: currentColor;
+  .work-jump:hover,
+  .work-jump:focus {
+    text-decoration: none;
+  }
+
+  .work-jump:focus {
+    outline: none;
+  }
+
+  .work-jump:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 3px;
+    color: var(--color-secondary);
+  }
+
+  .work-jump-icon {
+    display: block;
+    width: 1em;
+    height: 1em;
+    flex: none;
+    fill: none;
+    overflow: visible;
+    /* Keep the chevron upright inside vertical-rl text. Stroke is 4.5/32 em ≈ 0.14em. */
+    writing-mode: horizontal-tb;
+  }
+  .posts-body {
+    grid-column: 2 / span 7;
+    min-width: 0;
+    padding-top: var(--space-4);
+  }
+
+  .section-heading {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text);
+    font-size: var(--section-heading-size);
+    font-weight: var(--font-display-weight);
+    letter-spacing: var(--font-display-tracking);
+    font-variation-settings: var(--font-display-fvs);
+    line-height: 1.15;
+    text-transform: none;
   }
 
   .post-list {
-    grid-column: 2 / span 7;
     display: flex;
     flex-flow: row wrap;
     justify-content: space-between;
-    margin: 0 auto;
-    padding: var(--space-4) 0 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .work-section {
+    position: relative;
+  }
+
+  .work-label {
+    pointer-events: none;
+  }
+
+  .work-sentinel {
+    grid-column: 1 / -1;
+    height: 0;
+  }
+
+  .work-heading-slot {
+    grid-column: 2 / span 7;
+    min-height: 0;
+  }
+
+  .work-section.is-headed .work-heading-slot {
+    margin-bottom: var(--space-3);
   }
 
   .work {
     grid-column: 1 / span 8;
     margin: 0 calc(var(--space-4) * -1);
     min-width: 0;
+  }
+
+  .work-jump.is-end {
+    position: relative;
+    top: auto;
+    margin: 0;
+    gap: 0;
+    color: var(--color-text);
+    font-size: var(--section-heading-size);
+    font-weight: var(--font-display-weight);
+    letter-spacing: var(--font-display-tracking);
+    font-variation-settings: var(--font-display-fvs);
+    line-height: 1.15;
+    text-transform: none;
+    writing-mode: horizontal-tb;
+  }
+
+  .work-jump.is-end:hover,
+  .work-jump.is-end:focus,
+  .work-jump.is-end:focus-visible {
+    color: var(--color-text);
+  }
+
+  .work-jump.is-end:hover,
+  .work-jump.is-end:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.16em;
+    text-decoration-color: var(--color-secondary);
+  }
+
+  .work-jump.is-end .work-jump-icon {
+    position: absolute;
+    width: 0;
+    height: 0;
+    margin: 0;
+    opacity: 0;
+    overflow: hidden;
   }
 
   @media (min-width: 42em) {
@@ -92,6 +356,18 @@ const { preHeading, heading, subheading, workSectionCtaHref, workSectionCtaText 
 
     .work {
       margin: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .work-jump:focus-visible {
+      outline: 2px solid CanvasText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-jump {
+      transition: none;
     }
   }
 </style>
