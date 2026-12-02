@@ -1,11 +1,11 @@
 ---
 title: "About"
-metaDescription: "Self-taught UX Engineer in Long Beach, CA. Design systems, accessibility, and lately, applied AI."
+metaDescription: "Full-Stack Engineer in Long Beach, CA. Design systems, accessibility, and lately, applied AI."
 ---
 
-I'm Corey, a self-taught UX Engineer based in Long Beach, California. I've been building for the web since 2013.
+I'm Corey, a Full-Stack Engineer based in Long Beach, California. I've been building for the web since 2013.
 
-Most of my work has been on the [front of the front-end](https://css-tricks.com/the-great-divide/): design systems, accessibility, performance, and the space where design and engineering meet.
+I've spent most of my career on the front-end and UX side of things: design systems, accessibility, performance, and the space where design and engineering meet. These days I work across the full stack.
 
 These days I'm bringing that same focus to applied AI, building products and engineering the systems behind them.
 

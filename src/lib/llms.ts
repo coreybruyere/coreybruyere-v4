@@ -6,9 +6,9 @@ import { describe, excerpt, getPosts, getWork, isoDate } from './content'
 export const SITE_URL = 'https://www.coreybruyere.com'
 
 export const summary =
-  'Self-taught UX Engineer in Long Beach, California, building for the web since 2013. Design systems, accessibility, performance, and applied AI.'
+  'Full-Stack Engineer in Long Beach, California, building for the web since 2013. Design systems, accessibility, performance, and applied AI.'
 
-const intro = `Corey Bruyere is a self-taught UX Engineer based in Long Beach, California, building for the web since 2013. His work centers on the "front of the front-end": design systems, accessibility, performance, and the space where design and engineering meet. These days he brings that same focus to applied AI, building products and engineering the systems behind them.`
+const intro = `Corey Bruyere is a Full-Stack Engineer based in Long Beach, California, building for the web since 2013. He has spent most of his career on the front-end and UX side: design systems, accessibility, performance, and the space where design and engineering meet. These days he works across the full stack and brings that same focus to applied AI, building products and engineering the systems behind them.`
 
 const notes = [
   'Every page listed below has a plain Markdown version at the same path ending in `.md`.',
