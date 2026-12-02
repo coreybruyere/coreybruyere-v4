@@ -5,7 +5,7 @@ workSectionCtaText: "Work"
 workSectionCtaHref: "#work"
 ---
 
-I’m a self-taught Front-End UX Engineer based out of Long Beach, CA.
+I’m a Full-Stack Engineer based out of Long Beach, CA.
 
 Outside of the world wide web I enjoy getting outdoors with the wife, family, friends, and dogs.
 
