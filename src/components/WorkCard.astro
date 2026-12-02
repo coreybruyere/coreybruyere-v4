@@ -1,0 +1,128 @@
+---
+import { Image } from 'astro:assets'
+import { render, type CollectionEntry } from 'astro:content'
+
+interface Props {
+  work: CollectionEntry<'work'>
+}
+
+const { work } = Astro.props
+const { Content } = await render(work)
+---
+
+<li class="card work" data-work-card>
+  <Image
+    src={work.data.heroImage}
+    alt={work.data.heroImageAlt ?? work.data.title}
+    widths={[480, 800, 1200]}
+    sizes="(min-width: 56em) 30vw, 80vw"
+    class="hero"
+  />
+  <h2 class="title">{work.data.title}</h2>
+  <div class="more">
+    <div class="clamp" id={`work-${work.id}-body`} data-clamp>
+      <Content />
+    </div>
+    <button type="button" class="button button--small" aria-expanded="false" aria-controls={`work-${work.id}-body`} data-show-more>Show More</button>
+  </div>
+</li>
+
+<style>
+  .work {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    min-width: 80vw;
+    max-width: 80vw;
+    margin: 0 var(--space-4) 0 0;
+    padding: 0 0 var(--space-3);
+    list-style-type: none;
+  }
+
+  /* Expanding only reveals the rest of the text; the card keeps its width and position. */
+  .work[data-expanded]::after {
+    box-shadow: 0 6px 15px 0 rgba(63, 63, 68, 0.25);
+  }
+
+  .hero {
+    display: block;
+    width: 100%;
+    height: auto;
+    background-color: var(--color-muted);
+    border-top-left-radius: 0.125rem;
+    border-top-right-radius: 0.125rem;
+  }
+
+  .title {
+    font-size: var(--font-4);
+    margin: var(--space-1) 0 0;
+    padding: 0 var(--space-3);
+    text-transform: capitalize;
+  }
+
+  .more {
+    padding: 0 var(--space-3);
+  }
+
+  /* Two-line clamp with a fade, like v3's ShowMore */
+  /* Collapsed: every card shows exactly two lines so the row stays aligned. */
+  .clamp {
+    --clamp-lines: 2;
+    position: relative;
+    display: -webkit-box;
+    -webkit-line-clamp: var(--clamp-lines);
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-height: calc(var(--clamp-lines) * 1.5em);
+    line-height: 1.5;
+    margin-bottom: var(--space-2);
+  }
+
+  /* Run multiple paragraphs together while collapsed; line-clamp only clamps inline text. */
+  .clamp :global(p) {
+    display: inline;
+  }
+
+  .clamp :global(p + p)::before {
+    content: ' ';
+  }
+
+  .clamp::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2rem;
+    background: linear-gradient(to bottom, transparent, var(--color-card));
+  }
+
+  [data-expanded] .clamp {
+    display: block;
+    -webkit-line-clamp: unset;
+    max-height: none;
+  }
+
+  [data-expanded] .clamp :global(p) {
+    display: block;
+  }
+
+  [data-expanded] .clamp :global(p + p)::before {
+    content: none;
+  }
+
+  [data-expanded] .clamp::after {
+    display: none;
+  }
+
+  .clamp :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 56em) {
+    .work {
+      min-width: 30vw;
+      max-width: 30vw;
+    }
+  }
+</style>
