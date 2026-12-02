@@ -11,6 +11,12 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
+# The previous static resume, kept at /resumev1/.
+[[headers]]
+  for = "/resumev1/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
 # v3 registered an offline service worker at /sw.js. Never cache the
 # replacement, so returning visitors pick up the self-destructing worker.
 [[headers]]
