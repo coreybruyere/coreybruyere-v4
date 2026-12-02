@@ -3,37 +3,8 @@
  * Breakpoints from v3: 42em, 56em, 68em, 80em, 125em.
  */
 
-@font-face {
-  font-family: 'Syne';
-  font-style: normal;
-  font-weight: 400;
-  font-display: fallback;
-  src: url('/fonts/Syne-Regular.woff2') format('woff2'), url('/fonts/Syne-Regular.woff') format('woff');
-}
-
-@font-face {
-  font-family: 'Syne';
-  font-style: normal;
-  font-weight: 700;
-  font-display: block;
-  src: url('/fonts/Syne-Bold.woff2') format('woff2'), url('/fonts/Syne-Bold.woff') format('woff');
-}
-
-@font-face {
-  font-family: 'Syne';
-  font-style: italic;
-  font-weight: 400;
-  font-display: fallback;
-  src: url('/fonts/Syne-Italic.woff2') format('woff2'), url('/fonts/Syne-Italic.woff') format('woff');
-}
-
-@font-face {
-  font-family: 'Syne';
-  font-style: normal;
-  font-weight: 800;
-  font-display: fallback;
-  src: url('/fonts/Syne-Extra.woff2') format('woff2'), url('/fonts/Syne-Extra.woff') format('woff');
-}
+/* Recursive (variable): CASL = casual, MONO = monospace. https://www.recursive.design */
+@import '@fontsource-variable/recursive/full.css';
 
 :root {
   /* Space scale (v3 theme.space) */
@@ -58,6 +29,24 @@
   --max-width: 80rem;
   --max-width-centered: 56rem;
 
+  /* Type roles: one Recursive family, casual for headings, linear for body, mono for details. */
+  --font-recursive: 'Recursive Variable', system-ui, sans-serif;
+  --font-display: var(--font-recursive);
+  --font-display-weight: 800;
+  --font-display-tracking: -0.02em;
+  --font-display-fvs: 'CASL' 1, 'slnt' 0;
+  --font-nav: var(--font-recursive);
+  --font-nav-weight: 800;
+  --font-nav-transform: uppercase;
+  --font-nav-tracking: normal;
+  --font-nav-fvs: 'CASL' 1;
+  --font-body: var(--font-recursive);
+  --font-body-fvs: 'CASL' 0.3;
+  --font-accent: 'Recursive Variable', ui-monospace, monospace;
+  --font-accent-style: normal;
+  --font-accent-fvs: 'MONO' 1, 'CASL' 1;
+  --font-accent-size: 0.85em;
+
   /* Light palette (precomputed from v3's polished helpers) */
   --color-text: #515554;
   --color-text-opposite: #f9f9f9;
@@ -79,7 +68,8 @@
   --color-shadow-dark-35: #a4a4a4;
 
   color-scheme: light;
-  font-family: 'Syne', 'Arial', 'Gadget', sans-serif;
+  font-family: var(--font-body);
+  font-variation-settings: var(--font-body-fvs);
   font-size: 16px;
   line-height: 1.5;
 }
@@ -141,14 +131,40 @@ a:focus {
   text-decoration-color: var(--color-secondary-light-hover);
 }
 
-h1, h2, h3 { font-weight: 700; }
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  letter-spacing: var(--font-display-tracking);
+  font-variation-settings: var(--font-display-fvs);
+}
 h1 { font-size: var(--font-6); }
 h2 { font-size: var(--font-5); }
 h3 { font-size: var(--font-4); }
 h4 { font-size: var(--font-3); }
 h5 { font-size: var(--font-2); }
 
-code { font-size: var(--font-1); }
+code {
+  font-family: var(--font-accent);
+  font-variation-settings: 'MONO' 1, 'CASL' 0;
+  font-size: var(--font-1);
+}
+
+/* Small details: dates, labels, meta. */
+.accent {
+  font-family: var(--font-accent);
+  font-style: var(--font-accent-style);
+  font-variation-settings: var(--font-accent-fvs);
+  font-size: var(--font-accent-size);
+}
+
+/* Nav-style labels: menu links and the vertical WORK link. */
+.nav-type {
+  font-family: var(--font-nav);
+  font-weight: var(--font-nav-weight);
+  text-transform: var(--font-nav-transform);
+  letter-spacing: var(--font-nav-tracking);
+  font-variation-settings: var(--font-nav-fvs);
+}
 
 hr {
   border: 0;

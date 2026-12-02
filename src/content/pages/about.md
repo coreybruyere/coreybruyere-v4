@@ -1,23 +1,30 @@
 ---
 title: "About"
-metaDescription: "I'm a Front-End Developer with over 10 years of varied technical experience."
+metaDescription: "Self-taught UX Engineer in Long Beach, CA. Design systems, accessibility, and lately, applied AI."
 ---
 
-👋 I'm a Front-End Developer with over 10 years of varied technical experience. I specialize in building performant, accessible, and maintainable front-end experiences on mid- to large-scale websites and web apps using modern web standard technologies. I’m passionate about the 
-[“front of the front-end”](https://css-tricks.com/the-great-divide/) and while I have a breadth of skills across then entire front-end spectrum, my focus is to continue growing in these areas: building and maintaining design systems *(currently enjoying the React + Style Dictionary + CSS + Storybook)*, performance, accessibility, front-end architecture, tooling, documentation, testing,  and everything in the [AHAstack](https://ahastack.dev/) world ([Astro](https://astro.build/) + [HTMX](https://htmx.org/) + [Coolify](https://coolify.io/)). 
+I'm Corey, a self-taught UX Engineer based in Long Beach, California. I've been building for the web since 2013.
 
-Take a look at some of my recent [work](/#work), the [little writing](/#posts) I do, or some of the things I [use](#uses) that set me up for success. Feel free to connect with me via [Twitter](https://twitter.com/coreybruyere) or [email](https://mailto:hello@coreybruyere.com).
+Most of my work has been on the [front of the front-end](https://css-tricks.com/the-great-divide/): design systems, accessibility, performance, and the space where design and engineering meet.
 
-## Uses ## 
-This is my ‘uses’ page, which showcases some of the hardware, software, and hard-goods that make me more productive and allow me to enjoy my time while developing and browsing the world wide web.
+These days I'm bringing that same focus to applied AI, building products and engineering the systems behind them.
 
-- [Zed code editor](https://zed.dev/). Toying with [Cursor](https://www.cursor.com/)
-- iTerm2 with Solarized Dark color scheme
-- [Brave Browser](https://brave.com/) for browsing and developing
-- Figma for design collaboration 
-- [Things](https://culturedcode.com/things/) for task management 
-- [Notion](https://www.notion.so) for goal setting and long-form notes
+Outside of work, I'm usually outdoors with my wife, our dogs, family, and friends.
+
+You can see some of my [work](/#work), read the [occasional post](/#posts), or find me on [X](https://x.com/coreybruyere) and [GitHub](https://github.com/coreybruyere/). Email works too: [hello@coreybruyere.com](mailto:hello@coreybruyere.com).
+
+## Uses
+
+What I use day to day.
+
+- [Claude Code](https://claude.com/claude-code) for agentic coding
+- [Grok](https://grok.com/), set up as a few agents that help me research, plan, and keep things moving outside of work
+- [Cursor](https://cursor.com/) for writing code
+- [iTerm2](https://iterm2.com/)
+- [Brave](https://brave.com/) for browsing and debugging
+- [Figma](https://www.figma.com/)
+- [Things](https://culturedcode.com/things/) for tasks
+- [Notion](https://www.notion.so) for notes and planning
 - [Day One](https://dayoneapp.com/) for journaling
-- [Milanote](https://milanote.com/) for mood board and creative organization
-- [Proton](https://proton.me/) for email, calendars, VPN, and storage
-- [Home Assistant](https://www.home-assistant.io/) (running on a Raspberry Pi with Z-Wave) for smart home automation
+- [Proton](https://proton.me/) for email, calendar, VPN, and storage
+- [Home Assistant](https://www.home-assistant.io/) on a Raspberry Pi with Z-Wave for home automation

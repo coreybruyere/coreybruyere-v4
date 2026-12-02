@@ -10,9 +10,11 @@ interface Props {
   description?: string
   image?: string
   article?: boolean
+  /** Path to this page's Markdown twin, e.g. /about.md (see llms.txt). */
+  markdown?: string
 }
 
-const { title, description = site.description, image = site.shareImage, article = false } = Astro.props
+const { title, description = site.description, image = site.shareImage, article = false, markdown } = Astro.props
 const fullTitle = title ? `${title} - ${site.title}` : site.title
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const ogImage = new URL(image, Astro.site)
@@ -28,6 +30,7 @@ const ogImage = new URL(image, Astro.site)
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
 
     <meta property="og:title" content={fullTitle} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
@@ -45,7 +48,6 @@ const ogImage = new URL(image, Astro.site)
     <link rel="mask-icon" href="/favicon/safari-pinned-tab.svg" color={site.themeColor} />
     <meta name="msapplication-TileColor" content={site.themeColor} />
     <meta name="theme-color" content={site.themeColor} />
-    <link rel="preload" href="/fonts/Syne-Bold.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- Set the color mode before first paint. Same storage key as v3 (use-dark-mode). -->
     <script is:inline>
