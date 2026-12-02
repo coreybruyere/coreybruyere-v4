@@ -1,37 +1,30 @@
 ---
 title: "About"
-metaDescription: "Self-taught UX Engineer in Long Beach, CA. Design systems, accessibility, and lately, a lot of building with AI."
+metaDescription: "Self-taught UX Engineer in Long Beach, CA. Design systems, accessibility, and lately, applied AI."
 ---
 
-👋 Hey, I'm Corey. I'm a self-taught UX Engineer in Long Beach, California, and I've been building for the web since 2013, back when this site was hand-written HTML and CSS.
+I'm Corey, a self-taught UX Engineer based in Long Beach, California. I've been building for the web since 2013.
 
-Most of my career has lived in the ["front of the front-end"](https://css-tricks.com/the-great-divide/): design systems, accessibility, performance, and making sure the thing a designer imagined is the thing people actually get. I still care about all of that. What's changed is how I work. AI is part of my day now, as something I build with and something I build for, and honestly, it's made this job feel new again.
+Most of my work has been on the [front of the front-end](https://css-tricks.com/the-great-divide/): design systems, accessibility, performance, and the space where design and engineering meet. That's still where I'm most at home.
 
-When I'm not at a keyboard, I'm outside with my wife, our dogs, family, and friends, or tinkering with a smart home setup that is definitely not over-engineered.
+Lately I've been spending a lot of my time on applied AI: agentic coding, connecting AI tools to the systems I already use, and turning repeatable work into something agents can handle reliably. It's changed how I work.
 
-Have a look at my [work](/#work), the [occasional post](/#posts), or [the stuff I use](#uses). And come say hi by [email](mailto:hello@coreybruyere.com) or on [TODO: X / Bluesky / LinkedIn?].
+Outside of work, I'm usually outdoors with my wife, our dogs, family, and friends.
+
+You can see some of my [work](/#work), read the [occasional post](/#posts), or find me on [X](https://x.com/coreybruyere) and [GitHub](https://github.com/coreybruyere/). Email works too: [hello@coreybruyere.com](mailto:hello@coreybruyere.com).
 
 ## Uses
 
-The tools I reach for every day. This list changes a lot, which is half the fun.
+What I use day to day.
 
-### AI
-
-- [Claude Code](https://claude.com/claude-code): my pair programmer in the terminal. [TODO: what you use it for most.] It did a lot of the heavy lifting moving this site off Gatsby.
-- Grok bot: [TODO: what it is and what you use it for.]
-
-### Building
-
-- [Zed](https://zed.dev/) for writing code [TODO: still Zed? Cursor too?]
-- iTerm2 with Solarized Dark, because some habits are forever
+- [Claude Code](https://claude.com/claude-code) for agentic coding, and for building the setup around it so agents can do real work in real codebases
+- [Grok](https://grok.com/), set up as a few agents that help me research, plan, and keep things moving outside of work
+- [Cursor](https://cursor.com/) for writing code
+- [iTerm2](https://iterm2.com/)
 - [Brave](https://brave.com/) for browsing and debugging
-- [Figma](https://www.figma.com/) for working with designers
-
-### Everything else
-
-- [Things](https://culturedcode.com/things/) to keep my to-dos honest
-- [Notion](https://www.notion.so) for goals and long-form notes
+- [Figma](https://www.figma.com/)
+- [Things](https://culturedcode.com/things/) for tasks
+- [Notion](https://www.notion.so) for notes and planning
 - [Day One](https://dayoneapp.com/) for journaling
-- [Milanote](https://milanote.com/) for mood boards and messy ideas
 - [Proton](https://proton.me/) for email, calendar, VPN, and storage
-- [Home Assistant](https://www.home-assistant.io/) on a Raspberry Pi with Z-Wave, which runs more of my house than I'd like to admit
+- [Home Assistant](https://www.home-assistant.io/) on a Raspberry Pi with Z-Wave for home automation
