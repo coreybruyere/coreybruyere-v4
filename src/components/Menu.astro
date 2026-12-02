@@ -3,7 +3,7 @@ import { nav } from '../lib/site'
 import Logo from './Logo.astro'
 
 const path = Astro.url.pathname
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href))
+const isActive = (href: string) => path.startsWith(href)
 ---
 
 <header class="header">
@@ -13,7 +13,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       <ul class="bare-list links">
         {
           nav.map(({ href, text }) => (
-            <li class:list={{ 'nav-home': href === '/' }}>
+            <li>
               <a href={href} aria-current={isActive(href) ? 'page' : undefined}>
                 {isActive(href) && (
                   <svg class="arrow" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden="true">
@@ -153,6 +153,20 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     cursor: pointer;
   }
 
+  /* Mobile: float the theme toggle in the bottom-right corner so the nav gets the whole top row. */
+  @media (max-width: 55.99em) {
+    .theme-toggle {
+      position: fixed;
+      right: var(--space-3);
+      bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+      z-index: 1000;
+      height: 2.75rem;
+      width: 2.75rem;
+      box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.25);
+      outline: 2px solid var(--color-background);
+    }
+  }
+
   .theme-toggle svg {
     fill: currentColor;
   }
@@ -167,11 +181,6 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   }
 
   /* Small phones (400px and under): smaller nav, logo and toggle so everything stays on one row. */
-  /* The logo already links home, so drop Home from the mobile nav to fit Work. */
-  .nav-home {
-    display: none;
-  }
-
   /* White header while it sits over the home page hero band. */
   .header :global(a) {
     transition: color 0.2s ease;
@@ -187,25 +196,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     text-decoration-color: rgb(255 255 255 / 0.7);
   }
 
-  /* Phones: logo and theme toggle on the first row, links on their own row below. */
-  @media (max-width: 30em) {
-    .column {
-      flex-wrap: wrap;
-      row-gap: var(--space-3);
-    }
-
-    nav {
-      order: 3;
-      flex-basis: 100%;
-      margin-right: 0;
-    }
-
-    .theme-toggle {
-      margin-left: auto;
-    }
-  }
-
-  @media (max-width: 25em) {
+  /* Small phones (up to 432px): smaller nav and logo so the row fits down to 320px. */
+  @media (max-width: 27em) {
     .column {
       padding-left: var(--space-3);
       padding-right: var(--space-3);
@@ -220,11 +212,12 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       font-size: var(--font-1);
       column-gap: var(--space-3);
     }
+  }
 
-    .theme-toggle {
-      height: 2rem;
-      width: 2rem;
-      min-width: 2rem;
+  /* Very narrow phones (≤ 352px): tighten gaps a little more. */
+  @media (max-width: 22em) {
+    .links {
+      column-gap: 0.625rem;
     }
   }
 
@@ -249,10 +242,6 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     .links {
       display: block;
       font-size: inherit;
-    }
-
-    .nav-home {
-      display: list-item;
     }
 
     /* Desktop: the arrow marks the current page instead of the underline. */
