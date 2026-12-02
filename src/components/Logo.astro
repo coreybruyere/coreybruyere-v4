@@ -1,15 +1,86 @@
 ---
-// The "CB" mark, used in the header and footer. Inherits the link color.
+// The site mark, used in the header and footer.
+// Teal on light backgrounds; white in dark mode and when the header sits over the home hero.
 interface Props {
   class?: string
   label?: string
 }
 const { class: className, label = 'Corey Bruyere, home' } = Astro.props
+const id = crypto.randomUUID().slice(0, 8)
+const teal = {
+  c: `${id}-teal-c`,
+  b: `${id}-teal-b`,
+  left: `${id}-teal-left`,
+  right: `${id}-teal-right`,
+  base: `${id}-teal-base`,
+}
+const white = {
+  c: `${id}-white-c`,
+  b: `${id}-white-b`,
+  left: `${id}-white-left`,
+  right: `${id}-white-right`,
+  base: `${id}-white-base`,
+}
 ---
 
 <a class:list={['logo', className]} href="/" aria-label={label}>
-  <svg viewBox="0 0 25 25" aria-hidden="true">
-    <path d="M22.624 0H2.377C1.047 0 0 1.046 0 2.376v20.152c0 1.33 1.047 2.376 2.377 2.376H22.53c1.33 0 2.375-1.046 2.375-2.376V2.376C25 1.046 23.860 0 22.625 0zM2.186 13.498v-1.616l9.886-4.278-.665 2.376-6.370 2.662 5.134 1.900-.474 1.807-7.510-2.853zm20.628.760l-10.836 4.754H9.792L13.310 5.894h2.185l-2.852 10.740 7.224-3.040-5.133-1.902.475-1.806 7.508 2.947v1.426z" />
+  <svg class="mark mark-teal" viewBox="0 0 260 180" fill="#308579" aria-hidden="true">
+    <defs>
+      <clipPath id={teal.c}>
+        <path d="M119 28 Q125 25 125 32 L125 53 Q125 57 119 60 L72 86 Q65 90 74 93 L119 108 Q125 110 125 116 L125 132 Q125 139 118 136 L46 109 Q34 105 32 97 L30 85 Q29 77 39 73 Z" />
+      </clipPath>
+      <clipPath id={teal.b}>
+        <path d="M147 6 L163 6 Q169 6 169 12 L169 136 L239 99 Q246 96 237 93 L191 78 Q185 76 185 70 L185 54 Q185 47 192 50 L267 79 Q278 83 280 92 L283 103 Q284 111 274 115 L174 170 Q169 173 162 173 L147 173 Q141 173 141 167 L141 12 Q141 6 147 6 Z" />
+      </clipPath>
+      <linearGradient id={teal.left} x1="0" y1="89" x2="0" y2="112" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#123e37" stop-opacity=".20" />
+        <stop offset="1" stop-color="#123e37" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id={teal.right} x1="0" y1="96" x2="0" y2="121" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#123e37" stop-opacity=".20" />
+        <stop offset="1" stop-color="#123e37" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id={teal.base} x1="155" y1="152" x2="176" y2="170" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#123e37" stop-opacity=".16" />
+        <stop offset="1" stop-color="#123e37" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <g transform="matrix(1 0 -0.28 1 0 0)">
+      <path d="M119 28 Q125 25 125 32 L125 53 Q125 57 119 60 L72 86 Q65 90 74 93 L119 108 Q125 110 125 116 L125 132 Q125 139 118 136 L46 109 Q34 105 32 97 L30 85 Q29 77 39 73 Z" />
+      <path d="M147 6 L163 6 Q169 6 169 12 L169 136 L239 99 Q246 96 237 93 L191 78 Q185 76 185 70 L185 54 Q185 47 192 50 L267 79 Q278 83 280 92 L283 103 Q284 111 274 115 L174 170 Q169 173 162 173 L147 173 Q141 173 141 167 L141 12 Q141 6 147 6 Z" />
+      <path clip-path={`url(#${teal.c})`} fill={`url(#${teal.left})`} d="M20 89 H76 L130 110 V150 H20 Z" />
+      <path clip-path={`url(#${teal.b})`} fill={`url(#${teal.right})`} d="M239 96 H290 V130 L205 153 Z" />
+      <path clip-path={`url(#${teal.b})`} fill={`url(#${teal.base})`} d="M141 169 L169 136 L205 153 L180 180 H141 Z" />
+    </g>
+  </svg>
+  <svg class="mark mark-white" viewBox="0 0 260 180" fill="#ffffff" aria-hidden="true">
+    <defs>
+      <clipPath id={white.c}>
+        <path d="M119 28 Q125 25 125 32 L125 53 Q125 57 119 60 L72 86 Q65 90 74 93 L119 108 Q125 110 125 116 L125 132 Q125 139 118 136 L46 109 Q34 105 32 97 L30 85 Q29 77 39 73 Z" />
+      </clipPath>
+      <clipPath id={white.b}>
+        <path d="M147 6 L163 6 Q169 6 169 12 L169 136 L239 99 Q246 96 237 93 L191 78 Q185 76 185 70 L185 54 Q185 47 192 50 L267 79 Q278 83 280 92 L283 103 Q284 111 274 115 L174 170 Q169 173 162 173 L147 173 Q141 173 141 167 L141 12 Q141 6 147 6 Z" />
+      </clipPath>
+      <linearGradient id={white.left} x1="0" y1="89" x2="0" y2="112" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#454545" stop-opacity=".15" />
+        <stop offset="1" stop-color="#454545" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id={white.right} x1="0" y1="96" x2="0" y2="121" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#454545" stop-opacity=".15" />
+        <stop offset="1" stop-color="#454545" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id={white.base} x1="155" y1="152" x2="176" y2="170" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#454545" stop-opacity=".12" />
+        <stop offset="1" stop-color="#454545" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <g transform="matrix(1 0 -0.28 1 0 0)">
+      <path d="M119 28 Q125 25 125 32 L125 53 Q125 57 119 60 L72 86 Q65 90 74 93 L119 108 Q125 110 125 116 L125 132 Q125 139 118 136 L46 109 Q34 105 32 97 L30 85 Q29 77 39 73 Z" />
+      <path d="M147 6 L163 6 Q169 6 169 12 L169 136 L239 99 Q246 96 237 93 L191 78 Q185 76 185 70 L185 54 Q185 47 192 50 L267 79 Q278 83 280 92 L283 103 Q284 111 274 115 L174 170 Q169 173 162 173 L147 173 Q141 173 141 167 L141 12 Q141 6 147 6 Z" />
+      <path clip-path={`url(#${white.c})`} fill={`url(#${white.left})`} d="M20 89 H76 L130 110 V150 H20 Z" />
+      <path clip-path={`url(#${white.b})`} fill={`url(#${white.right})`} d="M239 96 H290 V130 L205 153 Z" />
+      <path clip-path={`url(#${white.b})`} fill={`url(#${white.base})`} d="M141 169 L169 136 L205 153 L180 180 H141 Z" />
+    </g>
   </svg>
 </a>
 
@@ -20,8 +91,32 @@ const { class: className, label = 'Corey Bruyere, home' } = Astro.props
     width: 2.5rem;
   }
 
-  svg {
+  .mark {
     display: block;
-    fill: currentColor;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 260 / 180;
+  }
+
+  .mark-white {
+    display: none;
+  }
+
+  /* Dark mode: white mark on the dark background. */
+  :global(.dark-mode) .mark-teal {
+    display: none;
+  }
+
+  :global(.dark-mode) .mark-white {
+    display: block;
+  }
+
+  /* Header over the home hero band: white mark, even in light mode. */
+  :global(.header.on-hero) .mark-teal {
+    display: none;
+  }
+
+  :global(.header.on-hero) .mark-white {
+    display: block;
   }
 </style>
