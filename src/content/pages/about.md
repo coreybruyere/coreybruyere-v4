@@ -7,7 +7,7 @@ I'm Corey, a self-taught UX Engineer based in Long Beach, California. I've been 
 
 Most of my work has been on the [front of the front-end](https://css-tricks.com/the-great-divide/): design systems, accessibility, performance, and the space where design and engineering meet.
 
-These days I spend a lot of my time exploring applied AI and how it fits into the way I build.
+These days I spend a lot of my time exploring applied AI and how it fits into the way I build. Mostly that means focusing on product, and building the systems that make room for the things I've always cared about: performance, accessibility, and good design.
 
 Outside of work, I'm usually outdoors with my wife, our dogs, family, and friends.
 
