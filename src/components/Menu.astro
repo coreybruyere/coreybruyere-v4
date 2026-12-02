@@ -1,5 +1,6 @@
 ---
 import { nav } from '../lib/site'
+import Logo from './Logo.astro'
 
 const path = Astro.url.pathname
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href))
@@ -7,6 +8,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
 <header class="header">
   <div class="column">
+    <Logo class="header-logo" />
     <nav class="nav-type" aria-label="Primary">
       <ul class="bare-list links">
         {
@@ -76,8 +78,14 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     padding: var(--space-3) var(--space-4);
   }
 
+  /* Leave room for the active-page arrow, which hangs 20px left of the link. */
+  .column > :global(.header-logo) {
+    margin-right: var(--space-5);
+  }
+
   nav {
     line-height: 1.5;
+    margin-right: auto;
   }
 
   .links a {
@@ -133,9 +141,17 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       padding: var(--space-3);
     }
 
+    .column > :global(.header-logo) {
+      align-self: flex-start;
+      margin-right: 0;
+    }
+
+    /* Keep the nav right under the logo; the theme toggle stays pinned to the bottom. */
     nav {
       width: 100%;
-      padding: var(--space-5) 0;
+      margin-right: 0;
+      margin-bottom: auto;
+      padding: var(--space-3) 0 0;
     }
   }
 </style>
