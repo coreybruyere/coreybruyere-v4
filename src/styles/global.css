@@ -109,6 +109,12 @@ ul, ol, dl, blockquote, p, address, hr, table, fieldset, figure, pre, details {
   margin-bottom: var(--space-4);
 }
 
+/* The home hero band bleeds to the viewport edges; never let that cause sideways scroll. */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   color: var(--color-text);
   background-color: var(--color-background);

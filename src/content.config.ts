@@ -46,6 +46,7 @@ const home = defineCollection({
   schema: z.object({
     preHeading: z.string(),
     heading: z.string(),
+    subheading: z.string().optional(),
     workSectionCtaText: z.string(),
     workSectionCtaHref: z.string(),
   }),
