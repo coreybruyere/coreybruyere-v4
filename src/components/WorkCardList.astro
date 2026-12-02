@@ -4,12 +4,10 @@
 
 <div class="wrap">
   <div class="scroll" id="js-work-scroll" tabindex="0" aria-label="Projects">
-    <span class="fade fade-start" aria-hidden="true"></span>
     <ul class="bare-list list">
       <slot />
       <li class="blank" aria-hidden="true">&nbsp;</li>
     </ul>
-    <span class="fade fade-end" aria-hidden="true"></span>
   </div>
 </div>
 
@@ -51,6 +49,17 @@
       return scroller.scrollWidth - scroller.clientWidth - scroller.scrollLeft
     }
 
+    // WebKit paints a fractional scrollLeft a pixel off once motion stops.
+    // Land on a whole pixel when auto-scroll pauses so the edge fade stays flush.
+    function snapToPixel() {
+      const snapped = Math.round(scroller.scrollLeft)
+      position = snapped
+      if (Math.abs(scroller.scrollLeft - snapped) < 0.01) return
+      programmedTo = snapped
+      programmedAt = performance.now()
+      scroller.scrollLeft = snapped
+    }
+
     function syncBoundary() {
       const max = scroller.scrollWidth - scroller.clientWidth
       const gap = gapToEnd()
@@ -90,12 +99,14 @@
 
     function tick(now: number) {
       if (hardStop()) {
+        snapToPixel()
         frame = 0
         lastTime = 0
         return
       }
       frame = requestAnimationFrame(tick)
       if (atEnd || softPause()) {
+        snapToPixel()
         lastTime = 0
         if (atEnd) stop()
         return
@@ -271,6 +282,29 @@
     padding: 0.125rem 0;
   }
 
+  /* Fades are painted on the wrapper, not inside the scrolling box. A 2px
+     bleed of solid background covers the edge if WebKit rounds the layer. */
+  .wrap::before,
+  .wrap::after {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    bottom: 0;
+    width: calc(2rem + 3px);
+    pointer-events: none;
+  }
+
+  .wrap::before {
+    left: -2px;
+    background: linear-gradient(to right, var(--color-background) 0 3px, transparent);
+  }
+
+  .wrap::after {
+    right: -2px;
+    background: linear-gradient(to left, var(--color-background) 0 3px, transparent);
+  }
+
   /* overflow-x also clips vertically, so leave room for the cards' shadows.
      The scrollbar is hidden; wheel, touch, and keyboard scrolling still work. */
   .scroll {
@@ -306,25 +340,6 @@
 
   .blank {
     margin-left: var(--space-4);
-  }
-
-  .fade {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 2rem;
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  .fade-start {
-    left: 0;
-    background: linear-gradient(to left, transparent, var(--color-background));
-  }
-
-  .fade-end {
-    right: 0;
-    background: linear-gradient(to right, transparent, var(--color-background));
   }
 
   @media (prefers-reduced-motion: reduce) {
