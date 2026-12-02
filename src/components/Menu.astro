@@ -7,7 +7,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
 <header class="header">
   <div class="column">
-    <nav aria-label="Primary">
+    <nav class="nav-type" aria-label="Primary">
       <ul class="bare-list links">
         {
           nav.map(({ href, text }) => (
@@ -77,14 +77,12 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   }
 
   nav {
-    font-weight: 800;
     line-height: 1.5;
   }
 
   .links a {
     display: flex;
     align-items: center;
-    text-transform: uppercase;
     text-decoration: none;
   }
 

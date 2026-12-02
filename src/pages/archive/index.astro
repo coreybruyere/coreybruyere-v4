@@ -41,7 +41,7 @@ const versions = [
             )}
             <div class="details">
               <h2>{v.name}</h2>
-              {(v.years || v.stack) && <p class="meta">{[v.years, v.stack].filter(Boolean).join(' · ')}</p>}
+              {(v.years || v.stack) && <p class="meta accent">{[v.years, v.stack].filter(Boolean).join(' · ')}</p>}
               <p>{v.note}</p>
               {v.href && <a class="button" href={v.href}>Visit v3 →</a>}
             </div>
@@ -82,7 +82,6 @@ const versions = [
   }
 
   .meta {
-    font-style: italic;
     color: var(--color-primary);
     margin-bottom: var(--space-2);
   }

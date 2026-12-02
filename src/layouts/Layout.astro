@@ -1,8 +1,10 @@
 ---
 import 'normalize.css'
 import '../styles/global.css'
+import '../styles/font-lab.css'
 import Menu from '../components/Menu.astro'
 import Footer from '../components/Footer.astro'
+import FontLab from '../components/FontLab.astro'
 import { site } from '../lib/site'
 
 interface Props {
@@ -54,6 +56,8 @@ const ogImage = new URL(image, Astro.site)
         try { stored = JSON.parse(localStorage.getItem('darkMode')) } catch (e) {}
         var dark = typeof stored === 'boolean' ? stored : matchMedia('(prefers-color-scheme: dark)').matches
         document.documentElement.classList.toggle('dark-mode', dark)
+        // Font lab preset (see components/FontLab.astro)
+        try { var font = localStorage.getItem('fontPreset'); if (font) document.documentElement.dataset.font = font } catch (e) {}
       })()
     </script>
 
@@ -74,6 +78,7 @@ const ogImage = new URL(image, Astro.site)
       </main>
       <Footer />
     </div>
+    <FontLab />
   </body>
 </html>
 

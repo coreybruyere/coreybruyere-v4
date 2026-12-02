@@ -14,7 +14,7 @@ const { title, publishDate } = post.data
 <li class="card card--hoverable post">
   <article>
     <header>
-      <time datetime={isoDate(publishDate)}>{formatDate(publishDate)}</time>
+      <time class="accent" datetime={isoDate(publishDate)}>{formatDate(publishDate)}</time>
       <a href={`/${post.id}/`}>
         <h2>{title}</h2>
       </a>
@@ -31,7 +31,6 @@ const { title, publishDate } = post.data
 
   time {
     display: block;
-    font-style: oblique;
     font-size: smaller;
     color: var(--color-primary);
   }
@@ -62,7 +61,11 @@ const { title, publishDate } = post.data
     display: inline-block;
     margin-left: var(--space-2);
     color: var(--color-primary);
-    font-style: italic;
+    font-family: var(--font-accent);
+    font-style: var(--font-accent-style);
+    font-variation-settings: var(--font-accent-fvs);
+    font-weight: 400;
+    letter-spacing: normal;
     font-size: small;
     vertical-align: middle;
   }

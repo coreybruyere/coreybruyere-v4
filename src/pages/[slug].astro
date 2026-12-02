@@ -33,7 +33,7 @@ const image = props.kind === 'post' ? props.entry.data.heroImage?.src : undefine
   <PageTitleSection id={entry.data.title} title={entry.data.title} isArticle>
     {
       props.kind === 'post' && (
-        <small class="published">
+        <small class="published accent">
           <time datetime={isoDate(props.entry.data.publishDate)}>{formatDate(props.entry.data.publishDate, 'long')}</time>
         </small>
       )
@@ -56,7 +56,6 @@ const image = props.kind === 'post' ? props.entry.data.heroImage?.src : undefine
   .published {
     display: block;
     margin-bottom: var(--space-4);
-    font-style: italic;
   }
 
   .page-body {
