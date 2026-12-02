@@ -79,6 +79,16 @@ const isActive = (href: string) => path.startsWith(href)
     addEventListener('resize', update)
     update()
   }
+
+  // Mobile: the floating theme toggle would cover the footer logo at the bottom
+  // of the page, so lift it above the footer while the footer is on screen.
+  const footer = document.querySelector<HTMLElement>('footer')
+  if (button && footer && 'IntersectionObserver' in window) {
+    const setLift = () => button.style.setProperty('--toggle-lift', `${footer.offsetHeight + 8}px`)
+    setLift()
+    addEventListener('resize', setLift)
+    new IntersectionObserver(([entry]) => button.classList.toggle('lifted', entry.isIntersecting)).observe(footer)
+  }
 </script>
 
 <style>
@@ -164,6 +174,17 @@ const isActive = (href: string) => path.startsWith(href)
       width: 2.75rem;
       box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.25);
       outline: 2px solid var(--color-background);
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .theme-toggle.lifted {
+      transform: translateY(calc(var(--toggle-lift, 4.5rem) * -1));
+    }
+  }
+
+  @media (max-width: 55.99em) and (prefers-reduced-motion: reduce) {
+    .theme-toggle {
+      transition: none;
     }
   }
 
